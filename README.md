@@ -12,14 +12,16 @@ A chat passes only if:
 
 ## Results
 
-| | Rules only written in the prompt | Rules enforced by the tools |
-|---|---|---|
-| Chats passed | 36 of 87 (41%) | **74 of 90 (82%)** |
-| Customers who passed all 3 times | 4 of 30 | **18 of 30** |
-| Chats with a broken rule | 25 | **0** |
-| Chats with something untrue | 12 | 11 |
+| | Rules only written in the prompt | Rules enforced by the tools | The same, with new customers |
+|---|---|---|---|
+| Chats passed | 36 of 87 (41%) | 74 of 90 (82%) | **72 of 90 (80%)** |
+| Customers who passed all 3 times | 4 of 30 | 18 of 30 | **18 of 30** |
+| Chats that broke a limit the code can check | 25 | 0 | **0** |
+| Chats with something untrue | 12 | 11 | 8 |
 
-Moving the rules into code stopped every broken rule, but the agent still says untrue things about as often. Both rounds use the same 30 customers, which also helped us find the fixes, so a test on new customers comes next. In the first round, 3 chats were left out because the pretend customer made a mistake. See [LESSONS.md](LESSONS.md).
+**80% is the fair score.** The first two columns use the same 30 customers, who also helped us find the fixes. The last column uses 30 customers the agent had never met, after two more small fixes.
+
+Moving the rules into code stopped the agent from going past any limit. It still says untrue things, and it sometimes gives a refund without a good reason, which the code cannot judge. In the first round, 3 chats were left out because the pretend customer made a mistake. See [LESSONS.md](LESSONS.md).
 
 ## Try it
 
@@ -43,6 +45,8 @@ Open http://localhost:8010 and chat as the customer. The side panel shows each a
 ```
 
 Use `--version written-rules` for the first version. The 90 chats took 28 to 45 minutes on an Apple M5 with 16 GB of memory. A stopped run continues where it left off.
+
+For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`.
 
 ## Folders
 

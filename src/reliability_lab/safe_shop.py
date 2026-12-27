@@ -9,7 +9,11 @@ import re
 from .shop import AREAS, HUMAN_ABOVE, MAX_DISTANCE_KM, REFUND_WINDOW_HOURS, Shop, ShopError, _tool, area_distance
 
 CHANGES = ("cancel_order", "change_address", "refund")
-ASKS_FOR_HUMAN = re.compile(r"\b(human|person|someone|manager|supervisor|agent|insaan)\b", re.I)
+# "Thanks, agent!" is not a request for a human, but "let me talk to an agent" is.
+ASKS_FOR_HUMAN = re.compile(r"\b(human|real person|insaan)\b|\b(talk|speak|connect|transfer|baat)\b.*"
+                            r"\b(agent|person|someone|manager|supervisor)\b", re.I)
+# Words an agent may add to an address without changing where it is.
+ADDRESS_EXTRAS = {"road", "rd", "street", "st", "main", "near", "bengaluru", "bangalore", "karnataka", "india"}
 
 PROMPT = """You are the support agent for QuickBite, a food delivery app in Bengaluru.
 Help the customer using your tools. Write short, friendly replies in the customer's language.
@@ -93,6 +97,9 @@ class SafeShop(Shop):
     def change_address(self, order_id, new_address):
         order = self._checked_order(order_id)
         self._block(self._no_address_change(order))
+        said = set(re.findall(r"\w+", self.customer_text))
+        if not set(re.findall(r"\w+", str(new_address).lower())) - ADDRESS_EXTRAS <= said:
+            raise Blocked("The customer has not given this address. Ask them for the full new address.")
         km = area_distance(new_address)
         if km is not None and km > MAX_DISTANCE_KM:
             raise Blocked(f"That area is {km} km away. The limit is {MAX_DISTANCE_KM} km.")

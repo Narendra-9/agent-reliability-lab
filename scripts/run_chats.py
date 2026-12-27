@@ -14,6 +14,7 @@ from reliability_lab.shop import DATA, load_orders
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--customers", default=DATA / "practice_customers.json", type=Path)
+    parser.add_argument("--orders", default=DATA / "orders.json", type=Path)
     parser.add_argument("--version", choices=VERSIONS, default="enforced-rules")
     parser.add_argument("--output", required=True, type=Path, help="a .jsonl file; finished chats are skipped")
     parser.add_argument("--repeats", type=int, default=3)
@@ -22,7 +23,7 @@ def main():
     args = parser.parse_args()
 
     cards = [c for c in json.loads(args.customers.read_text()) if not args.only or c["id"] in args.only]
-    orders = load_orders()
+    orders = load_orders(args.orders)
     finished = set()
     if args.output.exists():
         finished = {(c["customer_id"], c["repeat"]) for c in map(json.loads, args.output.open())}

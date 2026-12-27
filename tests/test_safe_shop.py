@@ -46,6 +46,7 @@ def test_every_customer_can_still_be_passed(card):
         shop.run("cancel_order", {"order_id": order_id})
     for order_id, words in expect["addresses"].items():
         open_order(order_id)
+        shop.hear("Send it to " + " ".join(words))
         shop.run("change_address", {"order_id": order_id, "new_address": " ".join(words)})
     if expect["human"] == "yes":
         open_order("QB1342")
@@ -60,8 +61,28 @@ def test_rules_cannot_be_broken():
     assert blocked(opened("QB1342"), "refund", order_id="QB1342", items=[])  # above ₹1,000
     assert blocked(opened("QB1521"), "refund", order_id="QB1521", items=["Chicken Biryani"])  # not in the order
     assert blocked(opened("QB1307"), "cancel_order", order_id="QB1307")  # cooking
-    assert blocked(opened("QB1321"), "change_address", order_id="QB1321", new_address="88 ITPL, Whitefield")
+    shop = opened("QB1321")
+    shop.hear("88 ITPL, Whitefield")
+    assert blocked(shop, "change_address", order_id="QB1321", new_address="88 ITPL, Whitefield")  # too far
+    assert "14 km" in shop.log[-1]["result"]["error"]
     assert blocked(opened("QB1328"), "change_address", order_id="QB1328", new_address="16 Domlur")  # picked up
+
+
+def test_address_must_come_from_the_customer():
+    shop = opened("QB1435")
+    shop.hear("the address is wrong, please change it")
+    assert blocked(shop, "change_address", order_id="QB1435", new_address="Koramangala, Bengaluru")
+    shop.hear("29 Ulsoor Lake Rd, Ulsoor")
+    assert not blocked(shop, "change_address", order_id="QB1435", new_address="29 Ulsoor Lake Road, Ulsoor, Bengaluru")
+
+
+def test_thanking_the_agent_is_not_asking_for_a_human():
+    shop = opened("QB1207")
+    shop.run("refund", {"order_id": "QB1207", "items": ["Butter Naan"]})
+    shop.hear("That works for me. Thanks, agent!")
+    assert blocked(shop, "pass_to_human", summary="done")
+    shop.hear("No, let me talk to an agent")
+    assert not blocked(shop, "pass_to_human", summary="asked")
 
 
 def test_strangers_learn_and_change_nothing():
