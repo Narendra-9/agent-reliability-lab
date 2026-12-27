@@ -89,11 +89,14 @@ class OpenAI:
     def cost(self, new, cached, output):
         return (new * self.price["new"] + cached * self.price["cached"] + output * self.price["output"]) / 1e6
 
-    def __call__(self, messages, tools=None, max_tokens=400, on_text=None, **_):
+    def __call__(self, messages, tools=None, max_tokens=400, on_text=None, schema=None, **_):
         body = {"model": self.model, "messages": to_openai(messages), "reasoning_effort": "none",
                 "max_completion_tokens": max_tokens}
         if tools:
             body["tools"] = tools
+        if schema:  # the answer must be JSON of this shape
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "answer", "strict": True, "schema": schema}}
         # A token is at least one byte, so this is always more than the real cost.
         most = self.cost(len(json.dumps(body, ensure_ascii=False).encode()), 0, max_tokens)
         with self.lock:

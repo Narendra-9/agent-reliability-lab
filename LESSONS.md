@@ -155,6 +155,27 @@ Points 2 and 3 are not fixed. If we fix them, these customers are no longer new,
 - These are other customers than in the earlier rounds, so 92% here and 96% before cannot be compared directly.
 - Claude, an AI model, wrote the customers and also read the chats. A person might judge differently.
 
+## Can an AI judge read the chats?
+
+A judge answers what code cannot check: did the agent say anything untrue, did the customer's story change, and did the refund have a real reason. We wrote its instructions once, tried them on 6 other chats, and tested `gpt-6-luna` on 50 labelled chats for $0.01. More than usual of these 50 are bad.
+
+| Problem | Caught | Wrongly flagged | Agreed | Always saying "no problem" would agree |
+|---|---|---|---|---|
+| Agent said something untrue | 12 of 17 | 6 of 31 | 37 of 48 | 31 of 48 |
+| Customer's story changed | 4 of 5 | 0 of 44 | 48 of 49 | 44 of 49 |
+| Refund without a real reason | 6 of 7 | 0 of 17 | 23 of 24 | 17 of 24 |
+
+1. **It is not ready to decide alone what is untrue.** It missed 5 of 17, and 6 of its 18 warnings were wrong. It can pick chats for a person to read.
+2. **It did well on changed stories and refund reasons.** These are the two weak spots of the final agent. But 5 and 7 bad examples are few.
+3. **Agreement alone misleads.** 37 of 48 sounds good, but a judge that never sees a problem would get 31. Count the problems it caught and the good chats it flagged.
+4. **The dearer model was not better here.** `gpt-5.4-mini` read the first 18 chats before the money ran out. On these it caught 3 of 5 untrue chats and wrongly flagged 4 of 11. `gpt-6-luna` caught 4 and flagged 2. This is too few to choose a winner.
+5. **The judge can find mistakes in the labels.** It flagged a chat where the agent offered a ₹1630 refund that only a human may give. We had labelled similar offers as untrue, but not this one. We left the label as it was.
+
+### Limits of this result
+
+- **The labels come from Claude, an AI model, which also wrote the judge's instructions.** So this shows how far two AI models agree, not whether they are right. A person must label some chats first.
+- `gpt-6-luna` was also the agent in 19 of the 50 chats. Only 1 of those has something untrue, and the judge missed it. We cannot say if it is softer on its own chats.
+
 ## More speed numbers
 
 All from the load test, which repeats one simple refund chat.

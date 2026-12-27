@@ -92,12 +92,33 @@ To measure speed with many customers at once (here 20 customers, 20 chats, all s
 .venv/bin/python scripts/load_test.py --model gpt-6-luna --budget 0.05 --tests 20:20:0:open
 ```
 
+## Check the readings yourself
+
+A person can label 50 saved chats in a page that hides Claude's labels, the score and the agent version. The labels go to `data/labels.json`. Claude's own labels for the same chats are in `data/claude_labels.json`. Look at them only after you finish.
+
+```bash
+.venv/bin/python -m reliability_lab.labelling
+```
+
+Open http://localhost:8011. The 50 chats hold more bad ones than usual, so they do not show how often the agent fails.
+
+## Try the AI judge
+
+The judge answers the same questions as the labelling page. On 50 chats, it caught 12 of 17 with something untrue and wrongly flagged 6 of 31. The labels are Claude's, so no person has checked this yet. See [LESSONS.md](LESSONS.md).
+
+```bash
+.venv/bin/python scripts/judge_chats.py --model gpt-6-luna --budget 0.02
+```
+
+Finished chats are kept in `results/judge` and not paid for twice. To compare with your own labels, add `--labels data/labels.json`.
+
 ## Folders
 
 | Folder | What is in it |
 |---|---|
 | `src/reliability_lab` | The app, agent, pretend customer, scoring and web server |
 | `web` | The chat page |
+| `label_page` | The page for labelling chats |
 | `data` | 102 orders and 90 customers: 30 for practice and two sets of 30 new ones |
 | `scripts` | Run the chats, make the report, test the speed and show the ratings |
 | `docs` | The picture above |

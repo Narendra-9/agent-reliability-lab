@@ -4,8 +4,20 @@
     {
       "name": "chat",
       "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": ["-m", "reliability_lab.server"],
+      "runtimeArgs": [
+        "-m",
+        "reliability_lab.server"
+      ],
       "port": 8010
+    },
+    {
+      "name": "labels",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "reliability_lab.labelling"
+      ],
+      "port": 8011
     }
   ]
 }

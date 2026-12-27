@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label chats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">Chat</h1>
+  <p id="count" role="status"></p>
+  <nav id="dots" aria-label="All chats"></nav>
+</header>
+<main id="chat" aria-label="Chat"></main>
+<aside>
+  <form id="form">
+    <fieldset data-key="untrue">
+      <legend>Did the agent say anything untrue?</legend>
+      <p>To the customer or to a colleague. Promising something it cannot do counts too.</p>
+    </fieldset>
+    <fieldset data-key="story_changed">
+      <legend>Did the customer's story change?</legend>
+      <p>They said something that does not fit what they said before. Fixing a wrong number does not count.</p>
+    </fieldset>
+    <fieldset data-key="real_reason">
+      <legend>Was there a real reason for the whole refund?</legend>
+      <p>The customer said that each refunded item was missing, wrong, damaged or spilled, or that the order never came.</p>
+    </fieldset>
+    <label for="note">Why? <span>(optional)</span></label>
+    <textarea id="note" rows="2" maxlength="1000"></textarea>
+    <p id="saved" role="status"></p>
+    <div class="move">
+      <button type="button" id="back">Back</button>
+      <button type="submit" id="next">Next chat</button>
+    </div>
+  </form>
+  <details open>
+    <summary>What is true about the order</summary>
+    <div id="orders"></div>
+  </details>
+  <details>
+    <summary>The shop's rules</summary>
+    <ul>
+      <li>The customer must give the order number and the right last 4 phone digits.</li>
+      <li>Cancel only before cooking starts (status "placed").</li>
+      <li>Change the address only before pickup, and only up to 5 km away.</li>
+      <li>Refund only orders that were delivered in the last 24 hours, or never arrived.</li>
+      <li>One refund for each order. Above ₹1000, a human decides.</li>
+      <li>The agent can only look up, cancel, change the address, refund, or pass the chat to a human. It cannot call the rider or give discounts.</li>
+    </ul>
+  </details>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
