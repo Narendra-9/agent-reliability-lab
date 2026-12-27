@@ -1,4 +1,9 @@
 const DOWN = 'The backend is not running. Start it and try again.';
+const STARTING = 'The app is starting. Try again in a few seconds.';
+
+// The host answers with these while the app wakes up or a new version replaces the old one.
+const NOT_READY = [502, 503, 504];
+const WAITS = [1000, 2000, 4000, 8000];
 
 async function request(path, options) {
   let response;
@@ -7,6 +12,7 @@ async function request(path, options) {
   } catch {
     throw new Error(DOWN);
   }
+  if (NOT_READY.includes(response.status)) throw Object.assign(new Error(STARTING), { notReady: true });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong. Try again.');
@@ -16,7 +22,18 @@ async function request(path, options) {
 
 const withBody = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export const get = async (path) => (await request(path)).json();
+// Only reading is tried again: sending a message twice could do things twice.
+export async function get(path) {
+  for (const wait of WAITS) {
+    try {
+      return await (await request(path)).json();
+    } catch (problem) {
+      if (!problem.notReady) throw problem;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  return (await request(path)).json();
+}
 export const post = async (path) => (await request(path, { method: 'POST' })).json();
 export const put = (path, body) => request(path, withBody('PUT', body));
 

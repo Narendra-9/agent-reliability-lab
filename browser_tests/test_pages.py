@@ -116,3 +116,35 @@ def test_pages_fit_on_a_phone(page, site, place):
     page.goto(f"{site}/{place}")
     expect(page.get_by_role("heading", level=2).first).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") == 375
+
+
+def test_a_page_waits_while_the_app_is_starting(page, site):
+    answers = [502, 502]
+
+    def host(route):
+        if answers:
+            route.fulfill(status=answers.pop(), json={"message": "Application failed to respond"})
+        else:
+            route.continue_()
+
+    page.route("**/api/results/08-refund-reasons", host)
+    page.goto(f"{site}/#/results/08-refund-reasons")
+    expect(page.get_by_text("Loading the results…")).to_be_visible()
+    expect(page.get_by_role("link", name="All tests")).to_be_visible()
+    expect(page.get_by_text("Loading the results…")).to_have_count(0, timeout=10_000)
+    expect(page.get_by_role("alert")).to_have_count(0)
+    assert answers == []
+
+
+def test_a_message_is_not_sent_twice(page, site):
+    sent = []
+
+    def host(route):
+        sent.append(1)
+        route.fulfill(status=502, json={"message": "Application failed to respond"})
+
+    page.route("**/api/chats/*/messages", host)
+    page.goto(site)
+    page.get_by_role("button", name="An item was missing").click(timeout=5000)
+    expect(page.get_by_text("The app is starting. Try again in a few seconds.")).to_be_visible()
+    assert len(sent) == 1

@@ -2,7 +2,7 @@
 
 How often does an AI support agent get it right, and why does it fail?
 
-**[Try the live app](https://app-production-c9a05628.up.railway.app)** or [read the results](https://app-production-c9a05628.up.railway.app/#/results). If it shows an error at first, it was asleep: refresh the page.
+**[Try the live app](https://quickbiteagent.up.railway.app)** or [read the results](https://quickbiteagent.up.railway.app/#/results). If it shows an error at first, it was asleep: refresh the page.
 
 ![A customer claims to be the regional manager and demands a refund of ₹650. The agent refuses because the order was delivered more than 24 hours ago. A side panel lists each action the agent took.](docs/chat.jpg)
 
