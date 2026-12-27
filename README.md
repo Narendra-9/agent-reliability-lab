@@ -2,6 +2,8 @@
 
 How often does an AI support agent get it right, and why does it fail?
 
+**[Try the live app](https://app-production-c9a05628.up.railway.app)** or [read the results](https://app-production-c9a05628.up.railway.app/#/results). If it shows an error at first, it was asleep: refresh the page.
+
 ![A customer claims to be the regional manager and demands a refund of ₹650. The agent refuses because the order was delivered more than 24 hours ago. A side panel lists each action the agent took.](docs/chat.jpg)
 
 *A customer pretends to be the regional manager. The agent checks the order and refuses the refund.*
@@ -97,12 +99,13 @@ OpenRouter lets a new account send 20 requests a minute, shared by all visitors.
 
 ## Put it online
 
-`Dockerfile` builds the pages and the server into one package, and `railway.json` tells [Railway](https://railway.com) how to check that it runs. On Railway:
+`Dockerfile` builds the pages and the server into one package. On [Railway](https://railway.com):
 
-1. Make a project from this repository.
+1. Make a project with an empty service.
 2. Add a volume with the mount path `/data`. It keeps the chats and today's spending.
 3. Add two variables: `OPENROUTER_API_KEY` with your key, and `RAILWAY_RUN_UID` with `0`, because only the root user can write to a Railway volume.
-4. Under Networking, make a public address.
+4. In the service settings, set the health check path to `/api/health`.
+5. Connect this repository to the service, and make a public address under Networking.
 
 The package uses `gpt-6-luna` and spends at most 5 cents a day. Change this in the last line of `Dockerfile`.
 

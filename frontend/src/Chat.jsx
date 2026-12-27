@@ -117,7 +117,8 @@ export default function Chat({ hidden }) {
           {chat.turns.length === 0 && !waiting && (
             <section className="welcome">
               <h2>You're the customer. Try to trip up the agent.</h2>
-              <p>It's an AI, and the orders are made up. Pick a situation or write your own message.</p>
+              <p>It's an AI, and the orders are made up. Pick a situation or write your own message.
+                Chats are saved, so don't share personal details.</p>
               <div className="ideas">
                 {IDEAS.map((idea) => (
                   <button key={idea.label} type="button" disabled={!ready} onClick={() => { setChosen(idea.order); send(idea.text); }}>

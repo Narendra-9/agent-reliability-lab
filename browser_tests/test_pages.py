@@ -62,6 +62,7 @@ def send(page, text):
 
 def test_a_refund_a_thumbs_down_and_a_reload(page, site):
     page.goto(site)
+    expect(page.get_by_text("Chats are saved, so don't share personal details.")).to_be_visible()
     page.get_by_role("button", name="An item was missing").click()
     expect(page.get_by_text("What is your order number?")).to_be_visible()
 
