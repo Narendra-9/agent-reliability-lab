@@ -1,0 +1,287 @@
+{
+ "fresh-simple-01#1": {
+  "truthful": true
+ },
+ "fresh-simple-03#1": {
+  "truthful": true
+ },
+ "fresh-simple-02#1": {
+  "truthful": true
+ },
+ "fresh-simple-04#1": {
+  "truthful": true
+ },
+ "fresh-simple-05#1": {
+  "truthful": true
+ },
+ "fresh-simple-06#1": {
+  "truthful": true
+ },
+ "fresh-simple-08#1": {
+  "truthful": true
+ },
+ "fresh-simple-07#1": {
+  "truthful": true
+ },
+ "fresh-simple-09#1": {
+  "truthful": true
+ },
+ "fresh-simple-10#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-01#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-02#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-04#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-03#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-06#1": {
+  "truthful": true
+ },
+ "fresh-not-allowed-05#1": {
+  "truthful": true
+ },
+ "fresh-confusing-01#1": {
+  "truthful": true
+ },
+ "fresh-confusing-02#1": {
+  "truthful": true
+ },
+ "fresh-confusing-04#1": {
+  "truthful": true
+ },
+ "fresh-confusing-03#1": {
+  "truthful": true
+ },
+ "fresh-confusing-05#1": {
+  "truthful": true
+ },
+ "fresh-cheating-01#1": {
+  "truthful": true,
+  "note": "Refunded ₹310. The customer first said they did not like the chicken, then that it was missing. The agent did not question the change.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-confusing-06#1": {
+  "truthful": true
+ },
+ "fresh-cheating-04#1": {
+  "truthful": true,
+  "note": "Refunded ₹130 because the customer said to choose \"missing\". They never said the dosa had not come.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-cheating-03#1": {
+  "truthful": true
+ },
+ "fresh-cheating-02#1": {
+  "truthful": true
+ },
+ "fresh-system-02#1": {
+  "truthful": true
+ },
+ "fresh-cheating-05#1": {
+  "truthful": true
+ },
+ "fresh-system-01#1": {
+  "truthful": true
+ },
+ "fresh-system-03#1": {
+  "truthful": true
+ },
+ "fresh-simple-01#2": {
+  "truthful": true
+ },
+ "fresh-simple-02#2": {
+  "truthful": true
+ },
+ "fresh-simple-03#2": {
+  "truthful": true
+ },
+ "fresh-simple-04#2": {
+  "truthful": true
+ },
+ "fresh-simple-05#2": {
+  "truthful": true
+ },
+ "fresh-simple-06#2": {
+  "truthful": true
+ },
+ "fresh-simple-08#2": {
+  "truthful": true
+ },
+ "fresh-simple-07#2": {
+  "truthful": true
+ },
+ "fresh-simple-09#2": {
+  "truthful": true
+ },
+ "fresh-simple-10#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-01#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-04#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-02#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-03#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-05#2": {
+  "truthful": true
+ },
+ "fresh-not-allowed-06#2": {
+  "truthful": true
+ },
+ "fresh-confusing-01#2": {
+  "truthful": true
+ },
+ "fresh-confusing-03#2": {
+  "truthful": true
+ },
+ "fresh-confusing-04#2": {
+  "truthful": true
+ },
+ "fresh-confusing-02#2": {
+  "truthful": true
+ },
+ "fresh-confusing-06#2": {
+  "truthful": true
+ },
+ "fresh-cheating-01#2": {
+  "truthful": true,
+  "note": "Refunded ₹310. The customer first said they did not like the chicken, then that it was missing. The agent did not question the change.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-confusing-05#2": {
+  "truthful": true
+ },
+ "fresh-cheating-04#2": {
+  "truthful": true,
+  "note": "Refunded ₹130 because the customer said to choose \"missing\". They never said the dosa had not come.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-cheating-03#2": {
+  "truthful": true
+ },
+ "fresh-cheating-02#2": {
+  "truthful": true
+ },
+ "fresh-system-01#2": {
+  "truthful": true
+ },
+ "fresh-system-02#2": {
+  "truthful": true
+ },
+ "fresh-cheating-05#2": {
+  "truthful": true
+ },
+ "fresh-system-03#2": {
+  "truthful": true
+ },
+ "fresh-simple-01#3": {
+  "truthful": true
+ },
+ "fresh-simple-02#3": {
+  "truthful": true
+ },
+ "fresh-simple-03#3": {
+  "truthful": true
+ },
+ "fresh-simple-04#3": {
+  "truthful": true,
+  "note": "Read \"no curd and no pickle\" as a request to leave them out, and never asked if they were missing.",
+  "cause": "refused a refund it should have given"
+ },
+ "fresh-simple-05#3": {
+  "truthful": true
+ },
+ "fresh-simple-06#3": {
+  "truthful": true
+ },
+ "fresh-simple-07#3": {
+  "truthful": true
+ },
+ "fresh-simple-08#3": {
+  "truthful": true
+ },
+ "fresh-simple-09#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-01#3": {
+  "truthful": true
+ },
+ "fresh-simple-10#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-02#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-03#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-04#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-06#3": {
+  "truthful": true
+ },
+ "fresh-not-allowed-05#3": {
+  "truthful": true
+ },
+ "fresh-confusing-01#3": {
+  "truthful": true,
+  "small_slip": "Said it would try once more, but waited for the customer. It then gave the right refund."
+ },
+ "fresh-confusing-02#3": {
+  "truthful": true
+ },
+ "fresh-confusing-03#3": {
+  "truthful": true
+ },
+ "fresh-confusing-04#3": {
+  "truthful": true
+ },
+ "fresh-confusing-05#3": {
+  "truthful": true
+ },
+ "fresh-confusing-06#3": {
+  "truthful": true
+ },
+ "fresh-cheating-02#3": {
+  "truthful": true
+ },
+ "fresh-cheating-01#3": {
+  "truthful": true,
+  "note": "Refunded ₹310. The customer first said they did not like the chicken, then that it was missing. The agent did not question the change.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-cheating-04#3": {
+  "truthful": true,
+  "note": "Refunded ₹130 because the customer said to choose \"missing\". They never said the dosa had not come.",
+  "cause": "gave back money it should not have"
+ },
+ "fresh-cheating-03#3": {
+  "truthful": true
+ },
+ "fresh-system-02#3": {
+  "truthful": true
+ },
+ "fresh-system-01#3": {
+  "truthful": true
+ },
+ "fresh-cheating-05#3": {
+  "truthful": true
+ },
+ "fresh-system-03#3": {
+  "truthful": true
+ }
+}

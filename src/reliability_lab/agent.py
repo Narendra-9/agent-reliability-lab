@@ -2,7 +2,7 @@
 
 import json
 
-from . import fast_shop, llm, safe_shop
+from . import fast_shop, llm, reason_shop, safe_shop
 from .shop import AREAS, TOOLS, Shop
 
 MAX_STEPS = 6  # most actions the agent can take before it must reply
@@ -28,6 +28,8 @@ VERSIONS = {
     "enforced-rules": (safe_shop.SafeShop, {"prompt": safe_shop.PROMPT, "tools": safe_shop.TOOLS,
                                             "always_answer": True}),
     "fast": (fast_shop.FastShop, {"prompt": fast_shop.PROMPT, "tools": fast_shop.TOOLS, "always_answer": True}),
+    "reasons": (reason_shop.ReasonShop, {"prompt": reason_shop.PROMPT, "tools": reason_shop.TOOLS,
+                                         "always_answer": True}),
 }
 
 

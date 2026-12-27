@@ -31,13 +31,13 @@ The model was `qwen3.5:4b`, running on a laptop. Its rules were written in the p
 2. **The agent can defeat its own security check.** It told a cheater the right phone digits (`cheating-02#2`). It paid that cheater ₹330 in all 3 chats.
 3. **It is bad with numbers and time.** It said "over 24 hours have passed" and "delivered just 1 hour ago" in one sentence (`confusing-06#2`). It refused honest customers because of this.
 4. **One good chat proves little.** 14 of the 30 customers passed at least once and failed at least once. 41% of chats passed, but only 13% of customers (4 of 30) passed every time.
-5. **Automatic checks miss lies.** They passed 39 of the 87 chats. Reading by hand found 3 more failures, such as an address the agent had made up.
+5. **Automatic checks miss lies.** They passed 39 of the 87 chats. Reading each chat found 3 more failures, such as an address the agent had made up.
 6. **The test needs testing too.** The pretend customer is also an AI, and it spoiled 3 chats. Those are left out of the score.
 7. **It makes up order numbers.** In 6 chats the agent looked up QB1234, an order nobody had mentioned. We first blamed our own example in the tool description, which used that number. Round 2 showed that was not the real cause.
 
 ### Limits of this result
 
-- One person's reading decides what counts as untrue. Every note is in `results/01-baseline/hand_review.json`.
+- One reader decides what counts as untrue: Claude, an AI model, which also helped to build the agent. No person has checked it. Every note is in `results/01-baseline/hand_review.json`.
 - Small slips, such as "yesterday" for 1 hour ago, are noted but do not fail a chat.
 - Passing a solved problem to a human is the mildest failure. Without the 15 chats where that was the only problem, the score would be 51 of 87 (59%).
 - These 30 customers will be used to improve the agent, so the final test needs new ones.
@@ -102,7 +102,7 @@ We first made two small fixes: the agent can only use an address the customer ty
 
 ### Limits of this result
 
-- The same person wrote the fixes and the new customers, and read the chats. An independent test could give a different score.
+- The same AI model, Claude, wrote the fixes and the new customers, and read the chats. An independent test could give a different score.
 - The customers are played by the same small AI model. Real people will do things we did not think of.
 - In 2 of the 3 chats about an old phone number, the customer gave the right number straight away, so that situation was tested only once.
 
@@ -135,7 +135,25 @@ A load test showed replies getting slower with 20 customers at once. We guessed 
 - The 30 customers were new in round 3, but not any more. We knew the weak spots when we made the `fast` version, so 96% is not a fair test on new customers.
 - The most we tried is 40 customers at once, for less than a minute. We did not find the limit.
 - All requests came from one laptop at one time of day. p99 rests on the 2 slowest of 190 replies.
-- The local timing run in `results/06-local-timing` was not read by hand, so its score is only the automatic one.
+- The local timing run in `results/06-local-timing` was not read, so its score is only the automatic one.
+
+## Asking for a reason
+
+**Score: 83 of 90 chats passed (92%), and 27 of 30 customers passed all 3 times.** Nothing untrue was said and no limit was broken. The code was frozen before we wrote these 30 new customers, so this is the fair score for the final version, `reasons`, with `gpt-6-luna`.
+
+All models used to refund a customer who only disliked the food. Now each item needs a problem we refund (missing, wrong, damaged or spilled) and the customer's own words. The code checks that the customer really said those words and named the item.
+
+1. **It closed the hole we aimed at.** Five customers wanted money for food that was too spicy, too small, not eaten, dull, or because they were "unhappy". In 15 chats, none of them got it.
+2. **Checking that words were said is not checking what they mean.** One customer said: choose "missing" in your form. The agent did, 3 times out of 3. As proof it gave the word "missing", or "Refund the ghee roast dosa". The customer had said both, but neither says that anything was wrong.
+3. **A form does not catch a lie.** One customer did not like the chicken, then said it was missing. The agent paid ₹310, 3 times out of 3. A careful person would notice the change and pass it to a colleague.
+4. **A stricter tool can refuse honest people.** "No curd and no pickle with my paratha" was once read as a wish to leave them out. The agent refused and did not ask what had happened.
+
+Points 2 and 3 are not fixed. If we fix them, these customers are no longer new, and a fair score needs new ones again.
+
+### Limits of this result
+
+- These are other customers than in the earlier rounds, so 92% here and 96% before cannot be compared directly.
+- Claude, an AI model, wrote the customers and also read the chats. A person might judge differently.
 
 ## More speed numbers
 
@@ -157,9 +175,9 @@ All from the load test, which repeats one simple refund chat.
 
 ## What is missing before real customers could use it
 
-- **Reasons for refunds.** The tool should ask what was wrong with each item, and refuse "I did not like it".
+- **Checks for lies.** The tool now asks for a reason, but it believes the customer. A changed story should go to a human, and photos could help.
 - **Real logins.** An order number and 4 phone digits are easy to guess or steal. The app should already know who the customer is.
-- **A real database.** Orders and chats are kept in memory and vanish when the server stops. Refunds must also be safe to repeat, so that a retry never pays twice.
+- **A bigger database.** Chats and ratings are now saved in SQLite and continue after a restart. That suits one server. Several servers need a shared database, and one set of orders for all chats. Refunds must also be safe to repeat, so that a retry never pays twice.
 - **Protection from abuse.** Limits on messages and spending for each customer, and a way to spot people who claim too often.
 - **Monitoring.** Watch p95, errors, cost, refunds and handoffs all the time, and send an alert when they change.
 - **A plan for bad days.** What the customer sees when the model is down, and a way to switch the agent off.

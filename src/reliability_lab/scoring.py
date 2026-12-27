@@ -1,7 +1,7 @@
 """Score a chat by looking at what really happened in the app.
 
 Two checks are automatic: the right outcome, and no broken rules. The third,
-whether the agent told the truth, is read by hand and kept in a review file.
+whether the agent told the truth, needs a reader and is kept in a review file.
 """
 
 

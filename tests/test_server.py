@@ -39,7 +39,7 @@ def test_page_and_orders_load():
 
 
 def test_chat_shows_actions_and_changes():
-    web = client(call("refund", order_id="QB1207", items=["Butter Naan"], reason="naan"), {"content": "Refunded ₹60."})
+    web = client(call("refund", order_id="QB1207", items=[{"name": "Butter Naan", "problem": "missing", "customer_words": "naan missing"}]), {"content": "Refunded ₹60."})
     answer = say(web, start(web), "QB1207, 4821, naan missing")
     assert answer["reply"] == "Refunded ₹60."
     assert [entry["ok"] for entry in answer["actions"]] == [True, True]

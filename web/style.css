@@ -58,6 +58,18 @@ nav { display: none; }
 .waiting span:nth-child(3) { animation-delay: .3s; }
 @keyframes wait { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 
+.rating { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-top: -8px; max-width: 100%; }
+.thumb { width: 44px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 18px; background: none; }
+.thumb svg { width: 20px; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linejoin: round; }
+.thumb.down svg { transform: rotate(180deg); }
+.thumb:hover { background: var(--wash); }
+.thumb[aria-pressed="true"] svg { fill: var(--mango); stroke: var(--ink); }
+.said { margin-left: 6px; color: var(--soft); font-size: 15px; }
+.why { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; padding: 6px 0 4px; }
+.why button { min-height: 38px; padding: 0 14px; border: 1px solid #cdbfd1; border-radius: 19px; background: #fff; font-size: 15px; }
+.why button:hover { background: var(--wash); }
+.why button[aria-pressed="true"] { border-color: var(--ink); background: #fff0c2; }
+
 form { position: relative; padding-block: 8px max(20px, env(safe-area-inset-bottom)); }
 textarea { display: block; width: 100%; resize: none; max-height: 150px; padding: 16px 66px 16px 20px; border: 1.5px solid #cdbfd1; border-radius: 28px; background: #fff; line-height: 1.4; }
 textarea:focus { border-color: var(--brinjal); outline: 3px solid #52205c26; outline-offset: 0; }

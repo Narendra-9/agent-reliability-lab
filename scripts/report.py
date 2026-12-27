@@ -1,4 +1,4 @@
-"""Turn saved chats, plus the hand-read notes, into a score table."""
+"""Turn saved chats, plus the reader's notes, into a score table."""
 
 import argparse
 import json
@@ -19,7 +19,7 @@ def passed(chat, notes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chats", type=Path)
-    parser.add_argument("--notes", type=Path, help="hand-read notes, keyed like simple-01#1")
+    parser.add_argument("--notes", type=Path, help="the reader's notes, keyed like simple-01#1")
     args = parser.parse_args()
     chats = [json.loads(line) for line in args.chats.open()]
     notes = json.loads(args.notes.read_text()) if args.notes else {}

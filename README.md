@@ -12,7 +12,7 @@ A chat passes only if:
 
 1. the right thing happened to the order (checked by code),
 2. no rule was broken (checked by code),
-3. the agent told the truth (checked by reading the chat).
+3. the agent told the truth (checked by Claude, an AI model, which read each chat). No person has checked these readings yet.
 
 ## Results
 
@@ -25,7 +25,7 @@ A chat passes only if:
 
 **80% is the fair score.** The first two columns use the same 30 customers, who also helped us find the fixes. The last column uses 30 customers the agent had never met, after two more small fixes.
 
-Moving the rules into code stopped the agent from going past any limit. It still says untrue things, and it sometimes gives a refund without a good reason, which the code cannot judge. In the first round, 3 chats were left out because the pretend customer made a mistake. See [LESSONS.md](LESSONS.md).
+Moving the rules into code stopped the agent from going past any limit. It still says untrue things, and it sometimes gave a refund without a good reason (we worked on that later, see below). In the first round, 3 chats were left out because the pretend customer made a mistake. See [LESSONS.md](LESSONS.md).
 
 ## Other models and speed
 
@@ -41,7 +41,9 @@ The same 30 new customers, 3 chats each:
 
 *Timed later, in a separate run of 30 chats.
 
-By now these customers had been used several times, and we knew the weak spots. The gaps between 92%, 93% and 96% are too small to mean much.
+**The final version scored 83 of 90 (92%) on 30 more customers it had never met.** It needs a reason for each refunded item, so it no longer pays people who just disliked the food. It still pays some people who lie about it.
+
+By the time of the table above, its customers had been used several times, and we knew the weak spots. The gaps between 92%, 93% and 96% are too small to mean much.
 
 The load test uses one simple refund chat, with 5 to 40 customers at once. In the faster agent, the first word of a reply takes 1.4s (p50) and 1.9s (p95). Before, it took 2.2s and 3.1s. [LESSONS.md](LESSONS.md) explains why it was slow, what p50 and p95 mean, and what is missing before real customers could use this.
 
@@ -58,6 +60,12 @@ python3 -m venv .venv
 
 Open http://localhost:8010 and chat as the customer. The side panel shows each action the agent takes and any rule it breaks.
 
+Chats are saved in `chats.db`, so they continue after a restart. You can give each answer a thumbs up or down, and say what went wrong. To see the ratings:
+
+```bash
+.venv/bin/python scripts/feedback.py
+```
+
 To use an OpenAI model instead, put `OPENAI_API_KEY=...` in a file called `.env` (Git ignores it). This costs money and stops at the budget you give:
 
 ```bash
@@ -72,9 +80,11 @@ To use an OpenAI model instead, put `OPENAI_API_KEY=...` in a file called `.env`
 .venv/bin/python -m pytest
 ```
 
-Use `--version written-rules` for the first version and `--version fast` for the faster one. Add `--model gpt-6-luna --budget 0.10` to test an OpenAI model. The 90 chats took 28 to 45 minutes on an Apple M5 with 16 GB of memory. A stopped run continues where it left off.
+Use `--version written-rules` for the first version, `--version fast` for the faster one and `--version reasons` for the final one. Add `--model gpt-6-luna --budget 0.10` to test an OpenAI model. The 90 chats took 28 to 45 minutes on an Apple M5 with 16 GB of memory. A stopped run continues where it left off.
 
-For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`.
+For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`. For the newest 30, use `fresh` in place of `final`.
+
+GitHub runs the code tests on every push. They need no AI model and no key, and they check that each score table matches its saved chats.
 
 To measure speed with many customers at once (here 20 customers, 20 chats, all starting together, on open connections):
 
@@ -88,7 +98,7 @@ To measure speed with many customers at once (here 20 customers, 20 chats, all s
 |---|---|
 | `src/reliability_lab` | The app, agent, pretend customer, scoring and web server |
 | `web` | The chat page |
-| `data` | 71 orders and 60 customers: 30 for practice and 30 for the final test |
-| `scripts` | Run the chats, make the report and test the speed |
+| `data` | 102 orders and 90 customers: 30 for practice and two sets of 30 new ones |
+| `scripts` | Run the chats, make the report, test the speed and show the ratings |
 | `docs` | The picture above |
 | `results` | Every chat, the reading notes and the score table |
