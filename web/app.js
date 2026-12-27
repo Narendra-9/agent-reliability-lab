@@ -34,10 +34,43 @@ async function api(path, options) {
   return body;
 }
 
+function fill(bubble, text) {
+  // The model writes **bold**. Everything else stays plain text.
+  bubble.replaceChildren(...text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? make('strong', '', part) : part)));
+}
+
+// The answer comes as one JSON object per line: pieces of text, then "done" or "error".
+async function ask(path, text, onText) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    });
+  } catch {
+    throw new Error('The backend is not running. Start it and try again.');
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(typeof body.detail === 'string' ? body.detail : 'Something went wrong. Try again.');
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  for (;;) {
+    const { value, done } = await reader.read().catch(() => ({ done: true }));
+    if (done) throw new Error('The answer stopped before the end. Start a new chat.');
+    const lines = (rest + value).split('\n');
+    rest = lines.pop();
+    for (const event of lines.map((line) => JSON.parse(line))) {
+      if (event.type === 'error') throw new Error(event.detail);
+      if (event.type === 'done') return event;
+      onText(event.text);
+    }
+  }
+}
+
 function addBubble(className, text) {
   const bubble = make('div', className);
-  // The model writes **bold**. Everything else stays plain text.
-  text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => bubble.append(i % 2 ? make('strong', '', part) : part));
+  fill(bubble, text);
   $('thread').append(bubble);
   $('messages').scrollTop = $('messages').scrollHeight;
   return bubble;
@@ -138,13 +171,20 @@ async function send(text) {
   const said = addBubble('bubble customer', text);
   const waiting = make('div', 'bubble agent waiting');
   waiting.setAttribute('aria-label', 'The agent is working');
-  waiting.append(make('span'), make('span'), make('span'));
+  const dots = [make('span'), make('span'), make('span')];
+  waiting.append(...dots);
   $('thread').append(waiting);
   $('messages').scrollTop = $('messages').scrollHeight;
   setBusy(true);
   try {
-    const answer = await api(`/api/chats/${chatId}/messages`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    let written = '';
+    const answer = await ask(`/api/chats/${chatId}/messages`, text, (piece) => {
+      if (mine !== chatNumber) return;
+      written = piece === null ? '' : written + piece; // null: the agent used a tool and starts again
+      waiting.classList.toggle('waiting', !written);
+      if (written) fill(waiting, written);
+      else waiting.replaceChildren(...dots);
+      $('messages').scrollTop = $('messages').scrollHeight;
     });
     if (mine !== chatNumber) return;
     waiting.remove();

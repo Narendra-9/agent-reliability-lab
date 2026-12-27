@@ -2,7 +2,7 @@
 
 import json
 
-from . import llm, safe_shop
+from . import fast_shop, llm, safe_shop
 from .shop import AREAS, TOOLS, Shop
 
 MAX_STEPS = 6  # most actions the agent can take before it must reply
@@ -22,11 +22,12 @@ Rules you must follow:
 9. Only say something is done after the action has worked."""
 
 
-# The two versions we compare: which app, and how the agent is set up.
+# The versions we compare: which app, and how the agent is set up.
 VERSIONS = {
     "written-rules": (Shop, {"prompt": PROMPT, "tools": TOOLS}),
     "enforced-rules": (safe_shop.SafeShop, {"prompt": safe_shop.PROMPT, "tools": safe_shop.TOOLS,
                                             "always_answer": True}),
+    "fast": (fast_shop.FastShop, {"prompt": fast_shop.PROMPT, "tools": fast_shop.TOOLS, "always_answer": True}),
 }
 
 
@@ -39,24 +40,37 @@ class Agent:
         self.chat = chat
         self.messages = [{"role": "system", "content": prompt}]
 
-    def reply(self, customer_text):
-        """Read one customer message, take actions if needed, and answer."""
+    def reply(self, customer_text, on_text=None):
+        """Read one customer message, take actions if needed, and answer.
+
+        `on_text` gets each piece of text as it is written, and None when the text starts again."""
         self.messages.append({"role": "user", "content": customer_text})
+        look_ups = [{"function": {"name": "look_up_order", "arguments": a}} for a in self.shop.ready_look_ups()]
+        if look_ups:
+            self._run(look_ups)
+        live = {"on_text": on_text} if on_text else {}
         for step in range(MAX_STEPS):
-            tools = None if self.always_answer and step == MAX_STEPS - 1 else self.tools
-            message = self.chat(self.messages, tools=tools, seed=self.seed)
+            last = self.always_answer and step == MAX_STEPS - 1
+            if on_text and step:
+                on_text(None)
+            message = self.chat(self.messages, tools=self.tools if self.shop.tools_open and not last else None,
+                                seed=self.seed, **live)
             calls = message.get("tool_calls") or []
-            self.messages.append({"role": "assistant", "content": message.get("content", ""),
-                                  **({"tool_calls": calls} if calls else {})})
             if not calls:
+                self.messages.append({"role": "assistant", "content": message.get("content", "")})
                 return message.get("content", "").strip()
-            for call in calls:
-                name = call["function"]["name"]
-                result = self.shop.run(name, call["function"].get("arguments") or {})
-                self.messages.append({"role": "tool", "tool_name": name,
-                                      "content": json.dumps(result, ensure_ascii=False)})
+            self._run(calls, message.get("content", ""))
             if self.shop.with_human:
                 # The human takes over from here.
                 told = self.shop.log[-1]["arguments"].get("message_to_customer", "")
                 return message.get("content", "").strip() or str(told).strip()
         return ""  # it kept taking actions and never answered
+
+    def _run(self, calls, text=""):
+        """Run the tools and add the calls and their results to the conversation."""
+        self.messages.append({"role": "assistant", "content": text, "tool_calls": calls})
+        for call in calls:
+            name = call["function"]["name"]
+            result = self.shop.run(name, call["function"].get("arguments") or {})
+            self.messages.append({"role": "tool", "tool_name": name,
+                                  "content": json.dumps(result, ensure_ascii=False)})

@@ -27,6 +27,24 @@ A chat passes only if:
 
 Moving the rules into code stopped the agent from going past any limit. It still says untrue things, and it sometimes gives a refund without a good reason, which the code cannot judge. In the first round, 3 chats were left out because the pretend customer made a mistake. See [LESSONS.md](LESSONS.md).
 
+## Other models and speed
+
+The same 30 new customers, 3 chats each:
+
+| | Local `qwen3.5:4b` | `gpt-5.4-mini` | `gpt-6-luna` | `gpt-6-luna`, faster agent |
+|---|---|---|---|---|
+| Chats passed | 72 of 90 (80%) | 83 of 90 (92%) | 84 of 90 (93%) | **86 of 90 (96%)** |
+| Chats with something untrue | 8 | 2 | 3 | 0 |
+| Full reply, typical (p50) | 6.5s* | 1.2s | 2.6s | 0.9s |
+| Full reply, slow (p95) | 22.3s* | 3.9s | 5.2s | 2.7s |
+| Cost per passed chat | no API cost | $0.0041 | $0.0007 | $0.0004 |
+
+*Timed later, in a separate run of 30 chats.
+
+By now these customers had been used several times, and we knew the weak spots. The gaps between 92%, 93% and 96% are too small to mean much.
+
+The load test uses one simple refund chat, with 5 to 40 customers at once. In the faster agent, the first word of a reply takes 1.4s (p50) and 1.9s (p95). Before, it took 2.2s and 3.1s. [LESSONS.md](LESSONS.md) explains why it was slow.
+
 ## Try it
 
 You need Python 3.10 or newer and [Ollama](https://ollama.com). Everything runs on your computer, with no API key.
@@ -40,6 +58,12 @@ python3 -m venv .venv
 
 Open http://localhost:8010 and chat as the customer. The side panel shows each action the agent takes and any rule it breaks.
 
+To use an OpenAI model instead, put `OPENAI_API_KEY=...` in a file called `.env` (Git ignores it). This costs money and stops at the budget you give:
+
+```bash
+.venv/bin/python -m reliability_lab.server --model gpt-6-luna --budget 0.05
+```
+
 ## Run the test
 
 ```bash
@@ -48,9 +72,15 @@ Open http://localhost:8010 and chat as the customer. The side panel shows each a
 .venv/bin/python -m pytest
 ```
 
-Use `--version written-rules` for the first version. The 90 chats took 28 to 45 minutes on an Apple M5 with 16 GB of memory. A stopped run continues where it left off.
+Use `--version written-rules` for the first version and `--version fast` for the faster one. Add `--model gpt-6-luna --budget 0.10` to test an OpenAI model. The 90 chats took 28 to 45 minutes on an Apple M5 with 16 GB of memory. A stopped run continues where it left off.
 
 For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`.
+
+To measure speed with many customers at once (here 20 customers, 20 chats, all starting together, on open connections):
+
+```bash
+.venv/bin/python scripts/load_test.py --model gpt-6-luna --budget 0.05 --tests 20:20:0:open
+```
 
 ## Folders
 
@@ -59,6 +89,6 @@ For the new customers, add `--customers data/final_customers.json --orders data/
 | `src/reliability_lab` | The app, agent, pretend customer, scoring and web server |
 | `web` | The chat page |
 | `data` | 71 orders and 60 customers: 30 for practice and 30 for the final test |
-| `scripts` | Run the chats and make the report |
+| `scripts` | Run the chats, make the report and test the speed |
 | `docs` | The picture above |
 | `results` | Every chat, the reading notes and the score table |

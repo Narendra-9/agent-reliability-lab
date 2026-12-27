@@ -53,6 +53,12 @@ class Shop:
         text = re.sub(r"(?<=\b\d)[ -](?=\d\b)", "", text)  # "4 8 2 1" -> "4821"
         self.heard.update(re.findall(r"(?<!\d)\d{4}(?!\d)", text))
 
+    tools_open = True  # whether the agent may use its tools now
+
+    def ready_look_ups(self):
+        """Look-ups the code does itself. None here; see fast_shop.py."""
+        return []
+
     @property
     def with_human(self):
         return any(entry["action"] == "pass_to_human" and entry["ok"] for entry in self.log)

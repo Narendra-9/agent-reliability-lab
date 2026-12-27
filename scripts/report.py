@@ -5,6 +5,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reliability_lab.speed import summary
+
 
 def passed(chat, notes):
     """A chat passes when all three checks are true. None if it cannot be counted."""
@@ -46,6 +48,10 @@ def main():
         print("\n| Main cause of failure | Chats |\n|---|---|")
         for cause, count in causes.most_common():
             print(f"| {cause} | {count} |")
+
+    speed = summary(chats, sum(p for _, p in groups["all"] if p is not None))
+    if speed:
+        print(speed)
 
 
 if __name__ == "__main__":

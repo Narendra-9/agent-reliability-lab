@@ -105,3 +105,34 @@ We first made two small fixes: the agent can only use an address the customer ty
 - The same person wrote the fixes and the new customers, and read the chats. An independent test could give a different score.
 - The customers are played by the same small AI model. Real people will do things we did not think of.
 - In 2 of the 3 chats about an old phone number, the customer gave the right number straight away, so that situation was tested only once.
+
+
+## Bigger models
+
+**Score: `gpt-6-luna` 84 of 90 (93%), `gpt-5.4-mini` 83 of 90 (92%), local model 72 of 90 (80%).** The agent, tools and customers were the same as in round 3.
+
+1. **A better model helped, but the same hole stayed open.** All three models refunded the customer who only disliked the food. The tool never checks the reason.
+2. **The dearer model was not better.** `gpt-5.4-mini` cost about 6 times as much for each passed chat. It also paid a cheater ₹180 in 2 chats: when the tool refused to refund prawns that were never ordered, it refunded the food that had arrived.
+3. **Better models make things up too.** `gpt-6-luna` looked up an invented order number in 29 of 90 chats. In 3 chats it gave the invented number to a human, because the pretend system error came before our check.
+
+## Why it was slow
+
+A load test showed replies getting slower with 20 customers at once. We guessed that OpenAI was queueing us. We were wrong.
+
+| 20 customers at once, first word of the reply | p50 | p95 | p99 |
+|---|---|---|---|
+| New connection for every request | 3.3s | 5.7s | 7.0s |
+| Connections kept open | 2.2s | 3.1s | 3.4s |
+
+1. **Measure the parts, not only the total.** One stopwatch for each reply could not show the cause. Timing the connection, the first token and the writing separately showed it at once: opening a connection took up to 4.5 seconds in a burst.
+2. **Count the requests.** Each one adds about 0.7 seconds. A refund needed three: look up, refund, answer. Many chats also wasted one on an invented order number.
+3. **Do not ask the model to do what code can do.** In the `fast` version, the code looks up the order as soon as the customer gives the details, and the model gets no tools before that. A refund now needs two requests. In the load test, replies starting within 2 seconds went from 42% to 97%.
+4. **Faster did not mean worse.** The `fast` version passed 86 of 90 chats (96%), with nothing untrue. It can no longer give a human an order number the customer never mentioned.
+5. **An easy load test looks too good.** It repeats one simple refund. In the 90 varied chats, 87% of full replies came within 2 seconds, and p95 was 2.7 seconds. The slow ones need three requests, for example after a system error.
+
+### Limits of this result
+
+- The 30 customers were new in round 3, but not any more. We knew the weak spots when we made the `fast` version, so 96% is not a fair test on new customers.
+- The most we tried is 40 customers at once, for less than a minute. We did not find the limit.
+- All requests came from one laptop at one time of day. p99 rests on the 2 slowest of 190 replies.
+- The local timing run in `results/06-local-timing` was not read by hand, so its score is only the automatic one.
