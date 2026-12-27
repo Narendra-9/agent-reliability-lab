@@ -1,8 +1,9 @@
-"""Backend for the chat page. Run with: python -m reliability_lab.server"""
+"""Backend for the Chat and Results pages. Run with: python -m reliability_lab.server"""
 
 import argparse
 import json
 import queue
+import sys
 import threading
 import time
 import urllib.error
@@ -11,19 +12,20 @@ from pathlib import Path
 from typing import Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import llm
+from . import llm, results
 from .agent import VERSIONS, Agent
 from .database import REASONS, Database
+from .limits import Limits
 from .openai_api import PRICES, ApiError, BudgetReached, OpenAI
 from .shop import load_orders
 
 ROOT = Path(__file__).resolve().parents[2]
-WEB = ROOT / "web"
+WEB = ROOT / "frontend" / "dist"  # made by: npm run build
 VERSION = "reasons"  # the agent that new chats get
 MAX_CHATS = 50  # most chats kept in memory; older ones are read from the database again
 
@@ -68,8 +70,11 @@ def answer(live, text, on_text):
     problem = None
     try:
         reply = agent.reply(text, on_text)
-    except (ApiError, BudgetReached) as error:
-        problem = str(error)
+    except BudgetReached:
+        problem = "Today's budget for the AI is used up. Come back tomorrow. You can still read the chats on the Results page."
+    except ApiError as error:
+        print(error, file=sys.stderr)  # for us; it may hold details that visitors should not see
+        problem = "The AI model could not answer. Try again in a moment."
     except urllib.error.HTTPError:
         problem = f"The model could not answer. Is {llm.MODEL} downloaded?"
     except OSError:
@@ -83,10 +88,11 @@ def answer(live, text, on_text):
             "orders": list(shop.orders.values())}
 
 
-def create_app(chat=llm.chat, model="local", database=":memory:"):
+def create_app(chat=llm.chat, model="local", saved=None, limits=None):
+    """`limits` is for paid models. Without it, anyone can chat as much as they like."""
     app = FastAPI(title="Agent Reliability Lab")
     orders = load_orders()
-    saved = Database(database)
+    saved = saved or Database()
     chats = {}
     chats_lock = threading.Lock()
 
@@ -116,12 +122,23 @@ def create_app(chat=llm.chat, model="local", database=":memory:"):
             "seconds": round(time.monotonic() - started, 2)}, live.agent.messages)
         return event
 
+    def check_limits(chat_id, visitor):
+        used = len(saved.get_chat(chat_id)["turns"])
+        if used >= limits.messages_per_chat:
+            raise HTTPException(429, "This chat has reached its message limit. Start a new one.")
+        if not used and saved.chats_today() >= limits.chats_per_day:
+            raise HTTPException(429, "No more chats today. Come back tomorrow, or read the chats on the Results page.")
+        if not limits.take(visitor, "messages"):
+            raise HTTPException(429, "You have used all your messages for today. Come back tomorrow, or read the chats on the Results page.")
+
     @app.get("/api/orders")
     def list_orders():
         return list(orders.values())
 
     @app.post("/api/chats", status_code=201)
-    def start_chat():
+    def start_chat(request: Request):
+        if limits and not limits.take(request.client.host, "chats"):
+            raise HTTPException(429, "You have started too many chats today. Come back tomorrow, or read the chats on the Results page.")
         chat_id, live = uuid.uuid4().hex, LiveChat(orders, chat)
         saved.add_chat(chat_id, VERSION, model, live.agent.messages)
         with chats_lock:
@@ -144,13 +161,19 @@ def create_app(chat=llm.chat, model="local", database=":memory:"):
             raise HTTPException(404, "There is no such answer.")
 
     @app.post("/api/chats/{chat_id}/messages")
-    def send_message(chat_id: str, message: Message):
+    def send_message(chat_id: str, message: Message, request: Request):
         live = find(chat_id)
         if not live.lock.acquire(blocking=False):
             raise HTTPException(409, "The agent is still answering your last message.")
         if live.shop.with_human:
             live.lock.release()
             raise HTTPException(409, "This chat was passed to a human. Start a new one.")
+        try:
+            if limits:
+                check_limits(chat_id, request.client.host)
+        except HTTPException:
+            live.lock.release()
+            raise
         events = queue.Queue()
 
         def work():
@@ -170,18 +193,45 @@ def create_app(chat=llm.chat, model="local", database=":memory:"):
         lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in iter(events.get, None))
         return StreamingResponse(lines, media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 
-    app.mount("/", StaticFiles(directory=WEB, html=True))
+    def found(details):
+        if details is None:
+            raise HTTPException(404, "There is no such result.")
+        return details
+
+    @app.get("/api/results")
+    def get_results():
+        return results.overview()
+
+    @app.get("/api/results/{run}")
+    def get_run(run: str):
+        return found(results.run_details(run))
+
+    @app.get("/api/results/{run}/{customer}/{number}")
+    def get_result_chat(run: str, customer: str, number: int):
+        return found(results.chat_details(run, customer, number))
+
+    if WEB.exists():
+        app.mount("/", StaticFiles(directory=WEB, html=True))
+    else:
+        @app.get("/")
+        def not_built():
+            return PlainTextResponse("The page is not built yet. Run: cd frontend && npm install && npm run build")
     return app
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=["local", *PRICES], default="local")
-    parser.add_argument("--budget", type=float, default=0.05, help="most dollars to spend on an OpenAI model")
+    parser.add_argument("--budget", type=float, default=0.05, help="most dollars to spend on a paid model in one day")
     parser.add_argument("--database", default=ROOT / "chats.db", help="file that keeps the chats")
     args = parser.parse_args()
-    chat = llm.chat if args.model == "local" else OpenAI(args.model, args.budget)
-    uvicorn.run(create_app(chat, llm.MODEL if args.model == "local" else args.model, args.database), host="127.0.0.1", port=8010)
+    saved = Database(args.database)
+    if args.model == "local":
+        app = create_app(llm.chat, llm.MODEL, saved)
+    else:
+        paid = OpenAI(args.model, args.budget, daily=True, spent=saved.spent_today(), on_spend=saved.add_spending)
+        app = create_app(paid, args.model, saved, Limits())
+    uvicorn.run(app, host="127.0.0.1", port=8010)
 
 
 if __name__ == "__main__":

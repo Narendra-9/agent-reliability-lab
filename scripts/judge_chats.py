@@ -44,7 +44,7 @@ def main():
     for path in DATA.glob("*orders.json"):
         orders.update(load_orders(path))
 
-    output = RESULTS / "judge" / f"{args.model}.json"
+    output = RESULTS / "judge" / f"{args.model.replace('/', '-')}.json"
     verdicts = json.loads(output.read_text()) if output.exists() and not args.chats else {}
     todo = [name for name in args.chats or json.loads(CHATS.read_text()) if name not in verdicts]
 

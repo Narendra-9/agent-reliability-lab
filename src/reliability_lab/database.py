@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS feedback (
     PRIMARY KEY (chat_id, number),
     FOREIGN KEY (chat_id, number) REFERENCES turns(chat_id, number)
 );
+CREATE TABLE IF NOT EXISTS spending (
+    day TEXT PRIMARY KEY,             -- in UTC, like every time here
+    dollars REAL NOT NULL
+);
 """
 
 
@@ -86,6 +90,17 @@ class Database:
             self._run(("INSERT OR REPLACE INTO feedback (chat_id, number, thumb, reason) VALUES (?, ?, ?, ?)",
                        (chat_id, number, thumb, reason)))
         return True
+
+    def add_spending(self, dollars):
+        self._run(("INSERT INTO spending VALUES (date('now'), ?) "
+                   "ON CONFLICT (day) DO UPDATE SET dollars = dollars + excluded.dollars", (dollars,)))
+
+    def spent_today(self):
+        return self._run(("SELECT TOTAL(dollars) AS total FROM spending WHERE day = date('now')", ()))[0]["total"]
+
+    def chats_today(self):
+        """Chats with at least one message today. Opening the page does not count."""
+        return self._run(("SELECT COUNT(DISTINCT chat_id) AS total FROM turns WHERE created >= date('now')", ()))[0]["total"]
 
     def rated(self):
         """Every rated answer, newest first."""

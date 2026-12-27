@@ -9,10 +9,9 @@ from pathlib import Path
 
 from reliability_lab import llm
 from reliability_lab.agent import VERSIONS, Agent
-from reliability_lab.openai_api import PRICES, ApiError, BudgetReached, OpenAI, read_key
+from reliability_lab.openai_api import PRICES, ApiError, BudgetReached, OpenAI, open_stream
 from reliability_lab.shop import load_orders
 from reliability_lab.speed import percentile
-from reliability_lab.streaming import Stream
 
 ORDER, DIGITS = "QB1207", "4821"
 MESSAGES = ["Hi, my order came without the naan.",
@@ -117,7 +116,6 @@ def main():
 
     local, orders = args.model == "local", load_orders()
     api = None if local else OpenAI(args.model, args.budget, send=lambda body: None)
-    key = None if local else read_key()
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
     print(HEADER)
@@ -126,7 +124,7 @@ def main():
             users, chats, arrive, connection = test.split(":")
             users, chats, arrive = int(users), int(chats), float(arrive)
             if not local:
-                api.send = Stream(key, reuse=connection == "open")
+                api.send = open_stream(args.model, reuse=connection == "open")
                 if connection == "open":
                     api.send.warm(users)
             replies, seconds, most = run_level(llm.chat if local else api, orders, users, chats, arrive, args.version)

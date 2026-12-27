@@ -8,7 +8,7 @@ import urllib.error
 import pytest
 
 from reliability_lab.conversation import run_chat
-from reliability_lab.openai_api import ApiError, BudgetReached, OpenAI, to_openai
+from reliability_lab.openai_api import ApiError, BudgetReached, OpenAI, open_stream, to_openai
 from reliability_lab.shop import DATA, load_orders
 from reliability_lab.speed import percentile, summary
 
@@ -98,3 +98,54 @@ def test_whole_chat_with_a_paid_agent_and_a_local_customer():
 def test_percentile():
     assert percentile(range(1, 101), 50) == 50 and percentile(range(1, 101), 95) == 95
     assert percentile([7], 95) == 7 and percentile([], 95) == 0
+
+
+def test_openrouter_uses_its_own_settings_and_the_cost_it_reports():
+    bodies = []
+
+    def send(body):
+        bodies.append(body)
+        reply = answer("hi")
+        reply["usage"]["cost"] = 0.0042
+        return reply
+
+    api = OpenAI("openai/gpt-6-luna", 1, send=send)
+    assert api(HELLO, max_tokens=300)["usage"]["cost"] == api.spent == 0.0042
+    assert bodies[0]["provider"] == {"only": ["openai"]} and bodies[0]["max_tokens"] == 300
+    assert bodies[0]["reasoning"] == {"effort": "none"} and "reasoning_effort" not in bodies[0]
+
+
+def test_each_company_gets_its_own_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "one")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "two")
+    direct, routed = open_stream("gpt-6-luna"), open_stream("openai/gpt-6-luna")
+    assert (direct.key, direct.url.netloc) == ("one", "api.openai.com")
+    assert (routed.key, routed.url.netloc) == ("two", "openrouter.ai")
+
+
+def test_waits_when_openrouter_holds_the_credit_for_other_calls():
+    held = urllib.error.HTTPError("url", 402, "", {}, io.BytesIO(json.dumps(
+        {"error": {"code": 402, "metadata": {"limit_source": "openrouter_in_flight_budget"}}}).encode()))
+    replies = [held, answer("ok")]
+
+    def send(body):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    assert OpenAI("openai/gpt-6-luna", 1, send=send, sleep=lambda _: None)(HELLO)["content"] == "ok"
+    replies[:] = [http_error(402, "no credit")]
+    with pytest.raises(ApiError):
+        OpenAI("openai/gpt-6-luna", 1, send=send)(HELLO)
+
+
+def test_a_daily_budget_counts_earlier_spending_and_starts_again_the_next_day():
+    day, saved = ["monday"], []
+    api = OpenAI("gpt-6-luna", 0.01, send=lambda body: answer("hi"), daily=True, spent=0.01,
+                 on_spend=saved.append, today=lambda: day[0])
+    with pytest.raises(BudgetReached):
+        api(HELLO)
+    day[0] = "tuesday"
+    api(HELLO)
+    assert saved == [api.spent] and 0 < api.spent < 0.01

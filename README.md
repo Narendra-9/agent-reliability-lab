@@ -49,16 +49,24 @@ The load test uses one simple refund chat, with 5 to 40 customers at once. In th
 
 ## Try it
 
-You need Python 3.10 or newer and [Ollama](https://ollama.com). Everything runs on your computer, with no API key.
+You need Python 3.10 or newer, Node.js 24 and [Ollama](https://ollama.com). Everything runs on your computer, with no API key.
 
 ```bash
 ollama pull qwen3.5:4b
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
+(cd frontend && npm ci && npm run build)
 .venv/bin/python -m reliability_lab.server
 ```
 
-Open http://localhost:8010 and chat as the customer. The side panel shows each action the agent takes and any rule it breaks.
+Open http://localhost:8010. The app has two pages:
+
+- **Chat:** talk to the agent as the customer. The side panel shows each action it takes and any rule it breaks.
+- **Results:** see the score, speed and cost of each test, and read every chat, including the failed ones.
+
+![The Results page. The final agent handled 92% of chats correctly. Bars show the share of chats passed in each test.](docs/results.jpg)
+
+The pages are made with React and the backend with FastAPI. To change the pages, keep the server running and run `npm run dev` in `frontend`.
 
 Chats are saved in `chats.db`, so they continue after a restart. You can give each answer a thumbs up or down, and say what went wrong. To see the ratings:
 
@@ -66,11 +74,24 @@ Chats are saved in `chats.db`, so they continue after a restart. You can give ea
 .venv/bin/python scripts/feedback.py
 ```
 
-To use an OpenAI model instead, put `OPENAI_API_KEY=...` in a file called `.env` (Git ignores it). This costs money and stops at the budget you give:
+To use a paid model instead, put `OPENROUTER_API_KEY=...` in a file called `.env` (Git ignores it). Give the key a low credit limit on OpenRouter too.
 
 ```bash
-.venv/bin/python -m reliability_lab.server --model gpt-6-luna --budget 0.05
+.venv/bin/python -m reliability_lab.server --model openai/gpt-6-luna --budget 0.05
 ```
+
+`--budget` is the most dollars to spend in one day. With an OpenAI key (`OPENAI_API_KEY=...`), use `--model gpt-6-luna`.
+
+With a paid model, the server also limits how much people can chat:
+
+| Limit | Each day |
+|---|---|
+| Messages in one chat | 20 in total |
+| Messages from one visitor | 40 |
+| New chats from one visitor | 20 |
+| Chats from everyone | 200 |
+
+Visitors are counted by their internet address, which is kept in memory and never saved. The Results page always stays open.
 
 ## Run the test
 
@@ -84,7 +105,7 @@ Use `--version written-rules` for the first version, `--version fast` for the fa
 
 For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`. For the newest 30, use `fresh` in place of `final`.
 
-GitHub runs the code tests on every push. They need no AI model and no key, and they check that each score table matches its saved chats.
+GitHub runs the code tests on every push. They need no AI model and no key, and they check that each score table and the Results page match the saved chats. GitHub also builds the pages.
 
 To measure speed with many customers at once (here 20 customers, 20 chats, all starting together, on open connections):
 
@@ -117,9 +138,9 @@ Finished chats are kept in `results/judge` and not paid for twice. To compare wi
 | Folder | What is in it |
 |---|---|
 | `src/reliability_lab` | The app, agent, pretend customer, scoring and web server |
-| `web` | The chat page |
+| `frontend` | The Chat and Results pages, in React |
 | `label_page` | The page for labelling chats |
 | `data` | 102 orders and 90 customers: 30 for practice and two sets of 30 new ones |
 | `scripts` | Run the chats, make the report, test the speed and show the ratings |
-| `docs` | The picture above |
+| `docs` | The pictures above |
 | `results` | Every chat, the reading notes and the score table |

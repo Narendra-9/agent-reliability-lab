@@ -23,7 +23,7 @@ def app(path, *replies):
             raise step
         return step
 
-    return TestClient(create_app(chat=fake, database=path)), seen
+    return TestClient(create_app(chat=fake, saved=Database(path))), seen
 
 
 @pytest.fixture

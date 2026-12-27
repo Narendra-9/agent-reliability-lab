@@ -5,15 +5,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from reliability_lab.scoring import passed
 from reliability_lab.speed import summary
-
-
-def passed(chat, notes):
-    """A chat passes when all three checks are true. None if it cannot be counted."""
-    note = notes.get(f"{chat['customer_id']}#{chat['repeat'] + 1}", {})
-    if note.get("customer_mistake"):
-        return None
-    return chat["score"]["right_outcome"] and chat["score"]["no_broken_rules"] and note.get("truthful", True)
 
 
 def main():

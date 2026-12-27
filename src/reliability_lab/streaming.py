@@ -1,4 +1,4 @@
-"""Send requests to OpenAI and time each part: connecting, the first token, and the whole answer."""
+"""Send requests to OpenAI or OpenRouter and time each part: connecting, the first token, and the whole answer."""
 
 import http.client
 import io
@@ -58,13 +58,13 @@ class Stream:
             except ConnectionError:
                 if not old:
                     raise
-                # OpenAI had closed the old connection. Try once with a new one.
+                # The other side had closed the old connection. Try once with a new one.
                 connection.close()
                 connection = self.open()
                 connected = time.perf_counter()
                 response = self._ask(connection, body)
             if response.status != 200:
-                raise urllib.error.HTTPError(URL, response.status, response.reason, response.headers,
+                raise urllib.error.HTTPError(self.url.geturl(), response.status, response.reason, response.headers,
                                              io.BytesIO(response.read()))
             data, first, last = read_events(response, on_text=on_text)
             response.read()  # an answer must be read to the end before the connection is used again
