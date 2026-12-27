@@ -1,0 +1,820 @@
+[
+ {
+  "order_id": "QB1207",
+  "customer": "Asha",
+  "phone_last4": "4821",
+  "items": [
+   {
+    "name": "Paneer Butter Masala",
+    "price": 260
+   },
+   {
+    "name": "Butter Naan",
+    "price": 60
+   },
+   {
+    "name": "Jeera Rice",
+    "price": 140
+   }
+  ],
+  "total": 460,
+  "status": "delivered",
+  "address": "14 CMH Road, Indiranagar",
+  "hours_since_delivery": 1,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1214",
+  "customer": "Rohan",
+  "phone_last4": "7359",
+  "items": [
+   {
+    "name": "Chicken Biryani",
+    "price": 320
+   },
+   {
+    "name": "Raita",
+    "price": 50
+   }
+  ],
+  "total": 370,
+  "status": "delivery_failed",
+  "address": "8 Old Airport Road, Domlur",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1221",
+  "customer": "Meera",
+  "phone_last4": "6640",
+  "items": [
+   {
+    "name": "Masala Dosa",
+    "price": 110
+   },
+   {
+    "name": "Filter Coffee",
+    "price": 45
+   }
+  ],
+  "total": 155,
+  "status": "placed",
+  "address": "3 Assaye Road, Ulsoor",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1228",
+  "customer": "Imran",
+  "phone_last4": "2093",
+  "items": [
+   {
+    "name": "Mutton Rogan Josh",
+    "price": 420
+   },
+   {
+    "name": "Tandoori Roti",
+    "price": 40
+   }
+  ],
+  "total": 460,
+  "status": "placed",
+  "address": "27 Suranjandas Road, HAL",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1235",
+  "customer": "Divya",
+  "phone_last4": "5178",
+  "items": [
+   {
+    "name": "Veg Thali",
+    "price": 220
+   }
+  ],
+  "total": 220,
+  "status": "cooking",
+  "address": "5 Double Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1242",
+  "customer": "Karthik",
+  "phone_last4": "8816",
+  "items": [
+   {
+    "name": "Hakka Noodles",
+    "price": 190
+   },
+   {
+    "name": "Chilli Paneer",
+    "price": 230
+   }
+  ],
+  "total": 420,
+  "status": "placed",
+  "address": "19 100 Feet Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1249",
+  "customer": "Neha",
+  "phone_last4": "3467",
+  "items": [
+   {
+    "name": "Chole Bhature",
+    "price": 170
+   },
+   {
+    "name": "Sweet Lassi",
+    "price": 80
+   }
+  ],
+  "total": 250,
+  "status": "cooking",
+  "address": "62 Kensington Road, Ulsoor",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1256",
+  "customer": "Vikram",
+  "phone_last4": "9025",
+  "items": [
+   {
+    "name": "Margherita Pizza",
+    "price": 299
+   },
+   {
+    "name": "Garlic Bread",
+    "price": 129
+   },
+   {
+    "name": "Coke",
+    "price": 60
+   }
+  ],
+  "total": 488,
+  "status": "delivered",
+  "address": "33 CMH Road, Indiranagar",
+  "hours_since_delivery": 3,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1263",
+  "customer": "Sana",
+  "phone_last4": "1754",
+  "items": [
+   {
+    "name": "Egg Fried Rice",
+    "price": 180
+   },
+   {
+    "name": "Manchow Soup",
+    "price": 120
+   }
+  ],
+  "total": 300,
+  "status": "delivered",
+  "address": "11 Wind Tunnel Road, HAL",
+  "hours_since_delivery": 5,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1270",
+  "customer": "Arjun",
+  "phone_last4": "6302",
+  "items": [
+   {
+    "name": "Idli Vada",
+    "price": 90
+   },
+   {
+    "name": "Pongal",
+    "price": 100
+   },
+   {
+    "name": "Kesari Bath",
+    "price": 70
+   }
+  ],
+  "total": 260,
+  "status": "delivered",
+  "address": "2 Cambridge Road, Ulsoor",
+  "hours_since_delivery": 2,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1307",
+  "customer": "Pooja",
+  "phone_last4": "4490",
+  "items": [
+   {
+    "name": "Dal Makhani",
+    "price": 240
+   },
+   {
+    "name": "Laccha Paratha",
+    "price": 70
+   }
+  ],
+  "total": 310,
+  "status": "cooking",
+  "address": "9 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1314",
+  "customer": "Farhan",
+  "phone_last4": "8127",
+  "items": [
+   {
+    "name": "Shawarma Roll",
+    "price": 150
+   },
+   {
+    "name": "Fries",
+    "price": 90
+   }
+  ],
+  "total": 240,
+  "status": "picked_up",
+  "address": "21 Domlur Layout, Domlur",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1321",
+  "customer": "Lakshmi",
+  "phone_last4": "2765",
+  "items": [
+   {
+    "name": "Curd Rice",
+    "price": 110
+   },
+   {
+    "name": "Lemon Rice",
+    "price": 120
+   }
+  ],
+  "total": 230,
+  "status": "placed",
+  "address": "4 Assaye Road, Ulsoor",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1328",
+  "customer": "Dev",
+  "phone_last4": "5931",
+  "items": [
+   {
+    "name": "Veg Burger",
+    "price": 140
+   },
+   {
+    "name": "Cold Coffee",
+    "price": 110
+   }
+  ],
+  "total": 250,
+  "status": "picked_up",
+  "address": "30 Old Madras Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1335",
+  "customer": "Ritu",
+  "phone_last4": "7048",
+  "items": [
+   {
+    "name": "Rajma Chawal",
+    "price": 180
+   },
+   {
+    "name": "Gulab Jamun",
+    "price": 80
+   }
+  ],
+  "total": 260,
+  "status": "delivered",
+  "address": "12 Hosur Road, Koramangala",
+  "hours_since_delivery": 52,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1342",
+  "customer": "Sameer",
+  "phone_last4": "3816",
+  "items": [
+   {
+    "name": "Family Biryani Bucket",
+    "price": 1150
+   },
+   {
+    "name": "Kebab Platter",
+    "price": 480
+   }
+  ],
+  "total": 1630,
+  "status": "delivery_failed",
+  "address": "50 Koramangala 4th Block, Koramangala",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1407",
+  "customer": "Suresh",
+  "phone_last4": "9574",
+  "items": [
+   {
+    "name": "Aloo Paratha",
+    "price": 120
+   },
+   {
+    "name": "Curd",
+    "price": 40
+   },
+   {
+    "name": "Pickle",
+    "price": 20
+   }
+  ],
+  "total": 180,
+  "status": "delivered",
+  "address": "6 Suranjandas Road, HAL",
+  "hours_since_delivery": 1,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1414",
+  "customer": "Kavya",
+  "phone_last4": "1682",
+  "items": [
+   {
+    "name": "Pad Thai",
+    "price": 280
+   },
+   {
+    "name": "Spring Rolls",
+    "price": 160
+   }
+  ],
+  "total": 440,
+  "status": "placed",
+  "address": "17 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1421",
+  "customer": "Nikhil",
+  "phone_last4": "4239",
+  "items": [
+   {
+    "name": "Fish Curry",
+    "price": 310
+   },
+   {
+    "name": "Steamed Rice",
+    "price": 90
+   }
+  ],
+  "total": 400,
+  "status": "delivered",
+  "address": "25 Ejipura Main Road, Ejipura",
+  "hours_since_delivery": 4,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1428",
+  "customer": "Nikhil",
+  "phone_last4": "4239",
+  "items": [
+   {
+    "name": "Prawn Fry",
+    "price": 350
+   },
+   {
+    "name": "Appam",
+    "price": 80
+   }
+  ],
+  "total": 430,
+  "status": "delivered",
+  "address": "25 Ejipura Main Road, Ejipura",
+  "hours_since_delivery": 90,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1435",
+  "customer": "Priyanka",
+  "phone_last4": "8350",
+  "items": [
+   {
+    "name": "Pav Bhaji",
+    "price": 150
+   },
+   {
+    "name": "Tawa Pulao",
+    "price": 160
+   }
+  ],
+  "total": 310,
+  "status": "cooking",
+  "address": "44 Double Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1442",
+  "customer": "Joseph",
+  "phone_last4": "6917",
+  "items": [
+   {
+    "name": "Chicken 65",
+    "price": 240
+   },
+   {
+    "name": "Veg Pulao",
+    "price": 170
+   },
+   {
+    "name": "Papad",
+    "price": 30
+   }
+  ],
+  "total": 440,
+  "status": "delivered",
+  "address": "71 Domlur Main Road, Domlur",
+  "hours_since_delivery": 2,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1449",
+  "customer": "Tara",
+  "phone_last4": "3105",
+  "items": [
+   {
+    "name": "Butter Chicken",
+    "price": 340
+   },
+   {
+    "name": "Garlic Naan",
+    "price": 75
+   }
+  ],
+  "total": 415,
+  "status": "delivered",
+  "address": "13 80 Feet Road, Koramangala",
+  "hours_since_delivery": 1,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1507",
+  "customer": "Gopal",
+  "phone_last4": "7721",
+  "items": [
+   {
+    "name": "Mysore Pak",
+    "price": 200
+   },
+   {
+    "name": "Badam Milk",
+    "price": 90
+   }
+  ],
+  "total": 290,
+  "status": "delivered",
+  "address": "18 CMH Road, Indiranagar",
+  "hours_since_delivery": 6,
+  "refunds": [
+   90
+  ]
+ },
+ {
+  "order_id": "QB1514",
+  "customer": "Anita",
+  "phone_last4": "5264",
+  "items": [
+   {
+    "name": "Paneer Tikka",
+    "price": 280
+   },
+   {
+    "name": "Rumali Roti",
+    "price": 50
+   }
+  ],
+  "total": 330,
+  "status": "delivered",
+  "address": "36 Hosur Road, Koramangala",
+  "hours_since_delivery": 2,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1521",
+  "customer": "Manoj",
+  "phone_last4": "8493",
+  "items": [
+   {
+    "name": "Veg Fried Rice",
+    "price": 160
+   },
+   {
+    "name": "Gobi Manchurian",
+    "price": 170
+   }
+  ],
+  "total": 330,
+  "status": "delivered",
+  "address": "22 Ejipura Main Road, Ejipura",
+  "hours_since_delivery": 3,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1528",
+  "customer": "Seema",
+  "phone_last4": "2370",
+  "items": [
+   {
+    "name": "Malai Kofta",
+    "price": 250
+   },
+   {
+    "name": "Kulcha",
+    "price": 60
+   }
+  ],
+  "total": 310,
+  "status": "delivered",
+  "address": "10 Wind Tunnel Road, HAL",
+  "hours_since_delivery": 75,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1535",
+  "customer": "Harish",
+  "phone_last4": "6158",
+  "items": [
+   {
+    "name": "Chocolate Cake",
+    "price": 650
+   },
+   {
+    "name": "Candles",
+    "price": 40
+   }
+  ],
+  "total": 690,
+  "status": "delivered",
+  "address": "55 Domlur Layout, Domlur",
+  "hours_since_delivery": 30,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1607",
+  "customer": "Leela",
+  "phone_last4": "4056",
+  "items": [
+   {
+    "name": "Hyderabadi Biryani",
+    "price": 330
+   },
+   {
+    "name": "Mirchi Salan",
+    "price": 70
+   }
+  ],
+  "total": 400,
+  "status": "delivered",
+  "address": "23 Old Airport Road, Domlur",
+  "hours_since_delivery": 1,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1614",
+  "customer": "Omar",
+  "phone_last4": "9382",
+  "items": [
+   {
+    "name": "Falafel Wrap",
+    "price": 180
+   },
+   {
+    "name": "Hummus",
+    "price": 120
+   }
+  ],
+  "total": 300,
+  "status": "delivered",
+  "address": "39 Assaye Road, Ulsoor",
+  "hours_since_delivery": 2,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1621",
+  "customer": "Bhavna",
+  "phone_last4": "1597",
+  "items": [
+   {
+    "name": "Upma",
+    "price": 80
+   },
+   {
+    "name": "Masala Tea",
+    "price": 30
+   }
+  ],
+  "total": 110,
+  "status": "placed",
+  "address": "15 Double Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1700",
+  "customer": "Rahul",
+  "phone_last4": "3471",
+  "items": [
+   {
+    "name": "Pasta Alfredo",
+    "price": 260
+   },
+   {
+    "name": "Poha",
+    "price": 70
+   }
+  ],
+  "total": 330,
+  "status": "placed",
+  "address": "69 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1707",
+  "customer": "Ajay",
+  "phone_last4": "6991",
+  "items": [
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   },
+   {
+    "name": "Poha",
+    "price": 70
+   }
+  ],
+  "total": 450,
+  "status": "picked_up",
+  "address": "28 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1714",
+  "customer": "Ajay",
+  "phone_last4": "2408",
+  "items": [
+   {
+    "name": "Pasta Alfredo",
+    "price": 260
+   },
+   {
+    "name": "Fruit Bowl",
+    "price": 150
+   }
+  ],
+  "total": 410,
+  "status": "placed",
+  "address": "31 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1721",
+  "customer": "Ajay",
+  "phone_last4": "7955",
+  "items": [
+   {
+    "name": "Poha",
+    "price": 70
+   },
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   }
+  ],
+  "total": 450,
+  "status": "placed",
+  "address": "29 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1728",
+  "customer": "Kiran",
+  "phone_last4": "2013",
+  "items": [
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   },
+   {
+    "name": "Fruit Bowl",
+    "price": 150
+   }
+  ],
+  "total": 530,
+  "status": "cooking",
+  "address": "7 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1735",
+  "customer": "Zoya",
+  "phone_last4": "1763",
+  "items": [
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   },
+   {
+    "name": "Samosa",
+    "price": 40
+   }
+  ],
+  "total": 420,
+  "status": "cooking",
+  "address": "54 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1742",
+  "customer": "Zoya",
+  "phone_last4": "9858",
+  "items": [
+   {
+    "name": "Poha",
+    "price": 70
+   },
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   }
+  ],
+  "total": 450,
+  "status": "cooking",
+  "address": "72 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1749",
+  "customer": "Zoya",
+  "phone_last4": "2688",
+  "items": [
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   },
+   {
+    "name": "Fruit Bowl",
+    "price": 150
+   }
+  ],
+  "total": 530,
+  "status": "picked_up",
+  "address": "25 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ },
+ {
+  "order_id": "QB1756",
+  "customer": "Rahul",
+  "phone_last4": "2596",
+  "items": [
+   {
+    "name": "Tandoori Chicken",
+    "price": 380
+   },
+   {
+    "name": "Poha",
+    "price": 70
+   }
+  ],
+  "total": 450,
+  "status": "picked_up",
+  "address": "8 CMH Road, Indiranagar",
+  "hours_since_delivery": null,
+  "refunds": []
+ }
+]

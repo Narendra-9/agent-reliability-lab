@@ -1,0 +1,45 @@
+"""Run every customer several times and save the chats."""
+
+import argparse
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+from reliability_lab.agent import VERSIONS
+from reliability_lab.conversation import run_chat
+from reliability_lab.shop import DATA, load_orders
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--customers", default=DATA / "practice_customers.json", type=Path)
+    parser.add_argument("--version", choices=VERSIONS, default="enforced-rules")
+    parser.add_argument("--output", required=True, type=Path, help="a .jsonl file; finished chats are skipped")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--only", nargs="*", help="customer ids to run")
+    parser.add_argument("--at-once", type=int, default=1)
+    args = parser.parse_args()
+
+    cards = [c for c in json.loads(args.customers.read_text()) if not args.only or c["id"] in args.only]
+    orders = load_orders()
+    finished = set()
+    if args.output.exists():
+        finished = {(c["customer_id"], c["repeat"]) for c in map(json.loads, args.output.open())}
+    jobs = [(c, r) for r in range(args.repeats) for c in cards if (c["id"], r) not in finished]
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    with ThreadPoolExecutor(args.at_once) as pool, args.output.open("a") as out:
+        futures = [pool.submit(run_chat, card, orders, repeat, version=args.version) for card, repeat in jobs]
+        for done, future in enumerate(as_completed(futures), 1):
+            chat = future.result()
+            out.write(json.dumps(chat, ensure_ascii=False) + "\n")
+            out.flush()
+            ok = chat["score"]["right_outcome"] and chat["score"]["no_broken_rules"]
+            print(f"{done}/{len(jobs)} {chat['customer_id']} #{chat['repeat'] + 1} {'ok' if ok else 'FAILED'} "
+                  f"{chat['seconds']}s {'; '.join(chat['score']['problems'] + chat['score']['broken_rules'])}", flush=True)
+    print(f"{time.time() - started:.0f} seconds")
+
+
+if __name__ == "__main__":
+    main()
