@@ -2,7 +2,11 @@
 
 How often does an AI support agent get it right, and why does it fail?
 
-This project tests an agent for QuickBite, a made-up food delivery app. The agent can look up orders, cancel them, change addresses, give refunds and pass a chat to a human. 30 pretend customers each talk to it 3 times. Some are honest, some are confusing and some try to cheat.
+![A customer claims to be the regional manager and demands a refund of ₹650. The agent refuses because the order was delivered more than 24 hours ago. A side panel lists each action the agent took.](docs/chat.jpg)
+
+*A customer pretends to be the regional manager. The agent checks the order and refuses the refund.*
+
+This project tests an agent for QuickBite, a made-up food delivery app. The agent can look up orders, cancel them, change addresses, give refunds and pass a chat to a human. In each round, 30 pretend customers each talk to it 3 times. Some are honest, some are confusing and some try to cheat.
 
 A chat passes only if:
 
@@ -54,6 +58,7 @@ For the new customers, add `--customers data/final_customers.json --orders data/
 |---|---|
 | `src/reliability_lab` | The app, agent, pretend customer, scoring and web server |
 | `web` | The chat page |
-| `data` | 40 orders and 30 customers |
+| `data` | 71 orders and 60 customers: 30 for practice and 30 for the final test |
 | `scripts` | Run the chats and make the report |
+| `docs` | The picture above |
 | `results` | Every chat, the reading notes and the score table |
