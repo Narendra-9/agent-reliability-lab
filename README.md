@@ -43,7 +43,7 @@ The same 30 new customers, 3 chats each:
 
 By now these customers had been used several times, and we knew the weak spots. The gaps between 92%, 93% and 96% are too small to mean much.
 
-The load test uses one simple refund chat, with 5 to 40 customers at once. In the faster agent, the first word of a reply takes 1.4s (p50) and 1.9s (p95). Before, it took 2.2s and 3.1s. [LESSONS.md](LESSONS.md) explains why it was slow.
+The load test uses one simple refund chat, with 5 to 40 customers at once. In the faster agent, the first word of a reply takes 1.4s (p50) and 1.9s (p95). Before, it took 2.2s and 3.1s. [LESSONS.md](LESSONS.md) explains why it was slow, what p50 and p95 mean, and what is missing before real customers could use this.
 
 ## Try it
 

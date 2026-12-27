@@ -136,3 +136,52 @@ A load test showed replies getting slower with 20 customers at once. We guessed 
 - The most we tried is 40 customers at once, for less than a minute. We did not find the limit.
 - All requests came from one laptop at one time of day. p99 rests on the 2 slowest of 190 replies.
 - The local timing run in `results/06-local-timing` was not read by hand, so its score is only the automatic one.
+
+## More speed numbers
+
+All from the load test, which repeats one simple refund chat.
+
+| | Local `qwen3.5:4b` | `gpt-6-luna`, before | `gpt-6-luna`, `fast` version |
+|---|---|---|---|
+| Tokens written per second | 23 | 245 | 214 |
+| Most customers tried at once | 3 | 40 | 40 |
+| Replies per minute at that level | 6 | 493 | 636 |
+| First word at that level, p50 / p95 | 7.3s / 65.6s | 2.2s / 2.8s | 1.4s / 1.9s |
+
+"Before" already keeps connections open. The local tokens per second are with one customer at a time. The OpenAI tests at 40 customers lasted 10 seconds or less, so the replies per minute are not a promise for a whole day.
+
+1. **A laptop serves one customer at a time.** With 3 customers instead of 1, the local model did no more work (6 and 7 replies per minute). The others waited, so p95 for the first word went from 15 to 66 seconds. This is from only 10 and 12 replies.
+2. **Writing speed was not the problem.** The `fast` version did not write faster. It was quicker because it sent fewer requests.
+3. **We were far from OpenAI's limits.** At least 4,983 of the 5,000 requests allowed per minute were left, and nothing had to be tried again.
+4. **Models can repeat themselves.** `gpt-6-luna` said the same thing twice in 37 of 289 replies, and `gpt-5.4-mini` in 11 of 283. In the `fast` version it was 0 of 293. We did not test why.
+
+## What is missing before real customers could use it
+
+- **Reasons for refunds.** The tool should ask what was wrong with each item, and refuse "I did not like it".
+- **Real logins.** An order number and 4 phone digits are easy to guess or steal. The app should already know who the customer is.
+- **A real database.** Orders and chats are kept in memory and vanish when the server stops. Refunds must also be safe to repeat, so that a retry never pays twice.
+- **Protection from abuse.** Limits on messages and spending for each customer, and a way to spot people who claim too often.
+- **Monitoring.** Watch p95, errors, cost, refunds and handoffs all the time, and send an alert when they change.
+- **A plan for bad days.** What the customer sees when the model is down, and a way to switch the agent off.
+- **Privacy.** Decide which customer details may be sent to a model company, and how long chats are kept.
+- **A fair test again.** New customers, written and judged by someone else, and real chats with a human watching.
+- **A longer load test.** More customers, for an hour and not for seconds.
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| p50 | The typical wait: half of the replies were faster, half were slower |
+| p95 | 95 of 100 replies were at least this fast. It shows what unlucky customers feel |
+| p99 | 99 of 100 replies were at least this fast. It needs many replies to be reliable |
+| Latency | How long something takes |
+| Throughput | How much work is done in a period, such as replies per minute |
+| Token | A piece of text, often a short word or part of one. Models read, write and charge by tokens |
+| TTFT | Time to first token: the wait until the model starts to write |
+| First word | The wait until the customer's answer starts, after any tools were used |
+| TPS | Tokens per second: how fast the model writes |
+| Customers at once | How many people are chatting at the same moment (concurrency) |
+| Burst | Many customers arriving at the same moment |
+| Rate limit | The most requests a company lets you send in a minute |
+| Cache | Input the model has read before, which costs less to read again |
+| Tool call | The model asks our code to do something, such as a refund |
