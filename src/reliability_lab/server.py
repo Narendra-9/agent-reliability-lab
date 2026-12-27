@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import queue
 import sys
 import threading
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field
 from . import llm, results
 from .agent import VERSIONS, Agent
 from .database import REASONS, Database
-from .limits import Limits
+from .limits import BUSY, Limits, TakeTurns, TooBusy
 from .openai_api import PRICES, ApiError, BudgetReached, OpenAI
 from .shop import load_orders
 
@@ -72,6 +73,8 @@ def answer(live, text, on_text):
         reply = agent.reply(text, on_text)
     except BudgetReached:
         problem = "Today's budget for the AI is used up. Come back tomorrow. You can still read the chats on the Results page."
+    except TooBusy:
+        problem = "Many people are chatting right now. Try again in a minute."
     except ApiError as error:
         print(error, file=sys.stderr)  # for us; it may hold details that visitors should not see
         problem = "The AI model could not answer. Try again in a moment."
@@ -88,8 +91,11 @@ def answer(live, text, on_text):
             "orders": list(shop.orders.values())}
 
 
-def create_app(chat=llm.chat, model="local", saved=None, limits=None):
-    """`limits` is for paid models. Without it, anyone can chat as much as they like."""
+def create_app(chat=llm.chat, model="local", saved=None, limits=None, visitor_header=None):
+    """`limits` is for paid models. Without it, anyone can chat as much as they like.
+
+    Behind a host's network every request seems to come from the host. `visitor_header` names the
+    header with the real address. Use it only there, because anyone can send a header."""
     app = FastAPI(title="Agent Reliability Lab")
     orders = load_orders()
     saved = saved or Database()
@@ -122,6 +128,9 @@ def create_app(chat=llm.chat, model="local", saved=None, limits=None):
             "seconds": round(time.monotonic() - started, 2)}, live.agent.messages)
         return event
 
+    def visitor(request):
+        return visitor_header and request.headers.get(visitor_header) or request.client.host
+
     def check_limits(chat_id, visitor):
         used = len(saved.get_chat(chat_id)["turns"])
         if used >= limits.messages_per_chat:
@@ -131,13 +140,17 @@ def create_app(chat=llm.chat, model="local", saved=None, limits=None):
         if not limits.take(visitor, "messages"):
             raise HTTPException(429, "You have used all your messages for today. Come back tomorrow, or read the chats on the Results page.")
 
+    @app.get("/api/health")
+    def health():
+        return {"ok": saved.works()}
+
     @app.get("/api/orders")
     def list_orders():
         return list(orders.values())
 
     @app.post("/api/chats", status_code=201)
     def start_chat(request: Request):
-        if limits and not limits.take(request.client.host, "chats"):
+        if limits and not limits.take(visitor(request), "chats"):
             raise HTTPException(429, "You have started too many chats today. Come back tomorrow, or read the chats on the Results page.")
         chat_id, live = uuid.uuid4().hex, LiveChat(orders, chat)
         saved.add_chat(chat_id, VERSION, model, live.agent.messages)
@@ -170,17 +183,19 @@ def create_app(chat=llm.chat, model="local", saved=None, limits=None):
             raise HTTPException(409, "This chat was passed to a human. Start a new one.")
         try:
             if limits:
-                check_limits(chat_id, request.client.host)
+                check_limits(chat_id, visitor(request))
         except HTTPException:
             live.lock.release()
             raise
         events = queue.Queue()
 
+        def on_text(text):
+            events.put({"type": "busy"} if text is BUSY else {"type": "text", "text": text})
+
         def work():
             # In its own thread, so the answer is finished and saved even if the page is closed.
             try:
-                events.put(answer_and_save(chat_id, live, message.text,
-                                           lambda text: events.put({"type": "text", "text": text})))
+                events.put(answer_and_save(chat_id, live, message.text, on_text))
             except Exception:
                 chats.pop(chat_id, None)  # not saved, so go back to the last saved answer
                 events.put({"type": "error", "detail": "Something went wrong. Start a new chat."})
@@ -224,14 +239,18 @@ def main():
     parser.add_argument("--model", choices=["local", *PRICES], default="local")
     parser.add_argument("--budget", type=float, default=0.05, help="most dollars to spend on a paid model in one day")
     parser.add_argument("--database", default=ROOT / "chats.db", help="file that keeps the chats")
+    parser.add_argument("--host", default="127.0.0.1", help="0.0.0.0 lets other computers open the page")
+    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8010"))
+    parser.add_argument("--per-minute", type=int, default=18, help="most requests to a paid model in one minute")
+    parser.add_argument("--visitor-header", help="header with the visitor's address, if the host sends one")
     args = parser.parse_args()
     saved = Database(args.database)
     if args.model == "local":
         app = create_app(llm.chat, llm.MODEL, saved)
     else:
         paid = OpenAI(args.model, args.budget, daily=True, spent=saved.spent_today(), on_spend=saved.add_spending)
-        app = create_app(paid, args.model, saved, Limits())
-    uvicorn.run(app, host="127.0.0.1", port=8010)
+        app = create_app(TakeTurns(paid, args.per_minute), args.model, saved, Limits(), args.visitor_header)
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

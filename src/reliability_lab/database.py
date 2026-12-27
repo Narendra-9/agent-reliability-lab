@@ -91,6 +91,9 @@ class Database:
                        (chat_id, number, thumb, reason)))
         return True
 
+    def works(self):
+        return bool(self._run(("SELECT 1", ())))
+
     def add_spending(self, dollars):
         self._run((("INSERT INTO spending VALUES (date('now'), ?) "
                     "ON CONFLICT (day) DO UPDATE SET dollars = dollars + excluded.dollars"), (dollars,)))

@@ -10,7 +10,7 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect
 
-from reliability_lab.limits import Limits
+from reliability_lab.limits import BUSY, Limits
 from reliability_lab.server import WEB, create_app
 
 REFUND = {"order_id": "QB1207", "items": [{"name": "Butter Naan", "problem": "missing", "customer_words": "naan was missing"}]}
@@ -23,6 +23,9 @@ def fake_agent(messages, on_text=None, **_):
         return {"content": "", "tool_calls": [{"function": {"name": "refund", "arguments": REFUND}}]}
     text = "I refunded **₹60**." if messages[-1]["role"] == "tool" else "What is your order number?"
     if on_text:
+        if "busy" in messages[-1]["content"]:
+            on_text(BUSY)
+            time.sleep(1)
         on_text(text)
     return {"content": text}
 
@@ -84,6 +87,14 @@ def test_a_refund_a_thumbs_down_and_a_reload(page, site):
 
     page.get_by_role("button", name="New chat").click()
     expect(page.get_by_role("heading", name="You're the customer")).to_be_visible()
+
+
+def test_a_busy_agent_says_so(page, site):
+    page.goto(site)
+    send(page, "Are you busy?")
+    expect(page.get_by_text("The agent is busy, one moment")).to_be_visible()
+    expect(page.get_by_text("What is your order number?")).to_be_visible()
+    expect(page.get_by_text("The agent is busy, one moment")).to_have_count(0)
 
 
 def test_reading_a_failed_chat(page, site):

@@ -83,3 +83,31 @@ jobs:
         if: always()
         run: npm audit
         working-directory: frontend
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build what the host will run
+        run: docker build -t app .
+      - name: Start it like the host does, then restart it
+        run: |
+          start() {
+            # The key is made up: this never talks to a model.
+            docker run -d --name app -p 9000:9000 -e PORT=9000 -e OPENROUTER_API_KEY=made-up -v chats:/data app
+            curl -sf --retry 20 --retry-delay 1 --retry-all-errors localhost:9000/api/health
+          }
+          start
+          curl -sf localhost:9000/ | grep '<div id="root">'
+          curl -sf localhost:9000/api/results | grep -c refund-reasons
+          CHAT=$(curl -sf -X POST localhost:9000/api/chats | python3 -c 'import json, sys; print(json.load(sys.stdin)["chat_id"])')
+          docker rm -f app
+          start
+          curl -sf -o /dev/null "localhost:9000/api/chats/$CHAT"
+      - name: Not the root user, and no private files
+        run: |
+          test "$(docker exec app id -u)" != 0
+          test -z "$(docker exec app sh -c 'ls -d .env chats.db .git data/labels.json 2>/dev/null')"
+      - if: failure()
+        run: docker logs app

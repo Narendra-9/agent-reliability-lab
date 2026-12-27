@@ -20,8 +20,8 @@ export const get = async (path) => (await request(path)).json();
 export const post = async (path) => (await request(path, { method: 'POST' })).json();
 export const put = (path, body) => request(path, withBody('PUT', body));
 
-// The answer comes as one JSON object per line: pieces of text, then "done" or "error".
-export async function ask(path, text, onText) {
+// The answer comes as one JSON object per line: "text" and "busy", then "done" or "error".
+export async function ask(path, text, onEvent) {
   const response = await request(path, withBody('POST', { text }));
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = '';
@@ -33,7 +33,7 @@ export async function ask(path, text, onText) {
     for (const event of lines.map((line) => JSON.parse(line))) {
       if (event.type === 'error') throw new Error(event.detail);
       if (event.type === 'done') return event;
-      onText(event.text);
+      onEvent(event);
     }
   }
 }

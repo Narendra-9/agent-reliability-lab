@@ -1,7 +1,10 @@
+import json
+
+import pytest
 from fastapi.testclient import TestClient
 
 from reliability_lab.database import Database
-from reliability_lab.limits import Limits
+from reliability_lab.limits import BUSY, Limits, TakeTurns, TooBusy
 from reliability_lab.openai_api import ApiError, BudgetReached
 from reliability_lab.server import create_app
 
@@ -69,3 +72,54 @@ def test_spending_is_saved_for_the_day(tmp_path):
     saved.add_spending(0.01)
     saved.add_spending(0.02)
     assert round(Database(tmp_path / "chats.db").spent_today(), 6) == 0.03
+
+
+def test_requests_wait_for_a_turn_and_the_customer_is_told():
+    now, heard = [100.0], []
+    ask = TakeTurns(lambda text, on_text: text, 2, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+    times = []
+    for _ in range(5):
+        ask("hi", on_text=heard.append)
+        times.append(now[0])
+        now[0] += 20
+    assert times == [100, 120, 160, 180, 220]  # never more than 2 in 60 seconds
+    assert heard == [BUSY, BUSY]
+
+
+def test_a_wait_that_is_too_long_is_refused_and_takes_no_turn():
+    ask = TakeTurns(lambda: "ok", 1, longest_wait=45, clock=lambda: 0.0, sleep=lambda _: None)
+    ask()
+    for _ in range(2):
+        with pytest.raises(TooBusy):
+            ask()
+    assert list(ask.turns) == [0.0]
+
+
+def test_the_page_hears_that_the_agent_is_busy():
+    def busy(messages, on_text, **_):
+        on_text(BUSY)
+        on_text("Hello.")
+        return {"content": "Hello."}
+
+    web = page(busy)
+    lines = web.post(start(web), json=HI).text.splitlines()
+    assert [json.loads(line)["type"] for line in lines] == ["busy", "text", "done"]
+
+    def full(messages, **_):
+        raise TooBusy
+
+    web = page(full)
+    assert "Many people" in web.post(start(web), json=HI).text
+
+
+def test_the_visitor_header_counts_only_when_we_ask_for_it():
+    def codes(header):
+        web = TestClient(create_app(lambda m, **_: {"content": "Hi."}, limits=Limits(chats_per_visitor=1), visitor_header=header))
+        return [web.post("/api/chats", headers={"X-Real-IP": who}).status_code for who in ("1.1.1.1", "2.2.2.2", "1.1.1.1")]
+
+    assert codes("X-Real-IP") == [201, 201, 429]
+    assert codes(None) == [201, 429, 429]
+
+
+def test_health():
+    assert page().get("/api/health").json() == {"ok": True}

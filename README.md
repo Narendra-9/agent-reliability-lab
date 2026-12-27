@@ -93,6 +93,19 @@ With a paid model, the server also limits how much people can chat:
 
 Visitors are counted by their internet address, which is kept in memory and never saved. The Results page always stays open.
 
+OpenRouter lets a new account send 20 requests a minute, shared by all visitors. The server sends at most 18. When it is full, customers wait for a turn and see "The agent is busy, one moment". If the wait would be longer than 45 seconds, they are asked to try again.
+
+## Put it online
+
+`Dockerfile` builds the pages and the server into one package, and `railway.json` tells [Railway](https://railway.com) how to check that it runs. On Railway:
+
+1. Make a project from this repository.
+2. Add a volume with the mount path `/data`. It keeps the chats and today's spending.
+3. Add two variables: `OPENROUTER_API_KEY` with your key, and `RAILWAY_RUN_UID` with `0`, because only the root user can write to a Railway volume.
+4. Under Networking, make a public address.
+
+The package uses `gpt-6-luna` and spends at most 5 cents a day. Change this in the last line of `Dockerfile`.
+
 ## Run the test
 
 ```bash
@@ -120,6 +133,7 @@ These run on every push. They need no AI model and no key:
 | Code tests | Test the rules, the limits and the server, and that every score matches the saved chats |
 | Browser test | Opens the real pages, chats with a fake AI, gives a thumbs down and reads a failed chat |
 | Code style | Finds unused code and small mistakes, with Ruff |
+| Package | Builds the `Dockerfile`, starts it, restarts it and checks that a saved chat is still there |
 | Security | Looks for API keys in every commit, and for packages with known security problems |
 
 **AI quality** is started by hand on the Actions page. A real model plays 10 customers, the first 2 of each type. It fails if fewer than 8 chats go right or if any rule is broken. It finds big mistakes, such as a prompt change that breaks refunds. Ten chats are too few to notice a small change, and the score cannot be compared with the scores above. It needs `OPENROUTER_API_KEY` in the repository's secrets.

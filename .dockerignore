@@ -1,0 +1,12 @@
+# Leave everything out, then name what the app needs. So keys and saved chats can never get in.
+*
+!pyproject.toml
+!src
+!data
+!results
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.egg-info
+data/labels.json

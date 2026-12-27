@@ -8,36 +8,15 @@ Do not compare its score with the scores in results/, where a local model plays 
 import argparse
 import json
 import sys
-import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .agent import VERSIONS
 from .conversation import run_chat
+from .limits import TakeTurns
 from .openai_api import PRICES, ApiError, BudgetReached, OpenAI
 from .server import VERSION
 from .shop import DATA, load_orders
-
-
-class Paced:
-    """Calls the model at an even pace. OpenRouter lets new accounts ask only 20 times a minute."""
-
-    def __init__(self, chat, per_minute, clock=time.monotonic, sleep=time.sleep):
-        self.chat = chat
-        self.gap = 60 / per_minute
-        self.clock = clock
-        self.sleep = sleep
-        self.next = 0.0
-        self.lock = threading.Lock()
-
-    def __call__(self, *args, **kwargs):
-        with self.lock:
-            now = self.clock()
-            turn = max(self.next, now)
-            self.next = turn + self.gap
-        self.sleep(turn - now)
-        return self.chat(*args, **kwargs)
 
 
 def pick(cards, per_type):
@@ -80,7 +59,7 @@ def main():
     cards = pick(json.loads((DATA / "fresh_customers.json").read_text(encoding="utf-8")), args.per_type)
     orders, paid = load_orders(DATA / "fresh_orders.json"), OpenAI(args.model, args.budget)
 
-    chat = Paced(paid, args.per_minute)
+    chat = TakeTurns(paid, args.per_minute, longest_wait=float("inf"))
 
     def play(card):
         try:

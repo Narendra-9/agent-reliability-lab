@@ -16,7 +16,7 @@ export default function Chat({ hidden }) {
   const [chat, setChat] = useState(EMPTY);
   const [orders, setOrders] = useState([]);
   const [chosen, setChosen] = useState('');
-  const [waiting, setWaiting] = useState(null); // the message being answered: { customer, written }
+  const [waiting, setWaiting] = useState(null); // the message being answered: { customer, written, busy }
   const [error, setError] = useState('');
   const [text, setText] = useState('');
   const [view, setView] = useState('chat'); // narrow screens show one side at a time
@@ -62,9 +62,11 @@ export default function Chat({ hidden }) {
     setError('');
     setWaiting({ customer: message, written: '' });
     try {
-      const answer = await ask(`/api/chats/${chat.id}/messages`, message, (piece) => {
+      const answer = await ask(`/api/chats/${chat.id}/messages`, message, ({ type, text: piece }) => {
+        if (mine !== current.current) return;
+        if (type === 'busy') setWaiting((now) => ({ ...now, busy: true }));
         // null: the agent used a tool and starts again
-        if (mine === current.current) setWaiting((now) => ({ ...now, written: piece === null ? '' : now.written + piece }));
+        else setWaiting((now) => ({ ...now, busy: false, written: piece === null ? '' : now.written + piece }));
       });
       if (mine !== current.current) return;
       setOrders(answer.orders);
@@ -138,6 +140,7 @@ export default function Chat({ hidden }) {
                 <Bubble from="customer">{waiting.customer}</Bubble>
                 {waiting.written ? <Bubble from="agent">{waiting.written}</Bubble>
                   : <div className="bubble agent waiting" aria-label="The agent is working"><span /><span /><span /></div>}
+                {waiting.busy && <p className="note" role="status">The agent is busy, one moment…</p>}
               </div>
             )}
             {chat.withHuman && <p className="note">The agent passed this chat to a human, so it ends here. Start a new chat to try again.</p>}
