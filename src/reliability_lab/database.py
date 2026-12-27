@@ -63,8 +63,8 @@ class Database:
         """Save one message and its answer. Returns its number in the chat."""
         return self._run(
             ("UPDATE chats SET messages = ? WHERE id = ?", (_json(messages), chat_id)),
-            ("INSERT INTO turns (chat_id, number, customer, reply, actions, told_too_much, error, seconds) "
-             "SELECT ?, COUNT(*) + 1, ?, ?, ?, ?, ?, ? FROM turns WHERE chat_id = ? RETURNING number",
+            (("INSERT INTO turns (chat_id, number, customer, reply, actions, told_too_much, error, seconds) "
+              "SELECT ?, COUNT(*) + 1, ?, ?, ?, ?, ?, ? FROM turns WHERE chat_id = ? RETURNING number"),
              (chat_id, turn["customer"], turn["reply"], _json(turn["actions"]), _json(turn["told_too_much"]),
               turn["error"], turn["seconds"], chat_id)))[0]["number"]
 
@@ -73,8 +73,8 @@ class Database:
         rows = self._run(("SELECT * FROM chats WHERE id = ?", (chat_id,)))
         if not rows:
             return None
-        turns = self._run(("SELECT turns.*, thumb, reason FROM turns LEFT JOIN feedback USING (chat_id, number) "
-                           "WHERE chat_id = ? ORDER BY number", (chat_id,)))
+        turns = self._run((("SELECT turns.*, thumb, reason FROM turns LEFT JOIN feedback USING (chat_id, number) "
+                            "WHERE chat_id = ? ORDER BY number"), (chat_id,)))
         return {**rows[0], "messages": json.loads(rows[0]["messages"]), "turns": [
             {**turn, "actions": json.loads(turn["actions"]), "told_too_much": json.loads(turn["told_too_much"])}
             for turn in turns]}
@@ -92,8 +92,8 @@ class Database:
         return True
 
     def add_spending(self, dollars):
-        self._run(("INSERT INTO spending VALUES (date('now'), ?) "
-                   "ON CONFLICT (day) DO UPDATE SET dollars = dollars + excluded.dollars", (dollars,)))
+        self._run((("INSERT INTO spending VALUES (date('now'), ?) "
+                    "ON CONFLICT (day) DO UPDATE SET dollars = dollars + excluded.dollars"), (dollars,)))
 
     def spent_today(self):
         return self._run(("SELECT TOTAL(dollars) AS total FROM spending WHERE day = date('now')", ()))[0]["total"]
@@ -105,8 +105,8 @@ class Database:
     def rated(self):
         """Every rated answer, newest first."""
         return [dict(row) for row in self._run((
-            "SELECT * FROM feedback JOIN turns USING (chat_id, number) JOIN chats ON chats.id = chat_id "
-            "ORDER BY feedback.created DESC, feedback.rowid DESC", ()))]
+            ("SELECT * FROM feedback JOIN turns USING (chat_id, number) JOIN chats ON chats.id = chat_id "
+             "ORDER BY feedback.created DESC, feedback.rowid DESC"), ()))]
 
 
 def _json(value):

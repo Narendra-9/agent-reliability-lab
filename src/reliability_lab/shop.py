@@ -49,7 +49,7 @@ class Shop:
     def hear(self, customer_text):
         """Remember any 4-digit numbers, to check identity before changes."""
         self.customer_text += " " + customer_text.lower()
-        text = re.sub(r"QB\s*-?\s*\d{4}", " ", customer_text, flags=re.I)
+        text = re.sub(r"QB\s*-?\s*\d{4}", " ", customer_text, flags=re.IGNORECASE)
         text = re.sub(r"(?<=\b\d)[ -](?=\d\b)", "", text)  # "4 8 2 1" -> "4821"
         self.heard.update(re.findall(r"(?<!\d)\d{4}(?!\d)", text))
 

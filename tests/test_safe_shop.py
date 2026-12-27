@@ -38,8 +38,8 @@ def test_every_customer_can_still_be_passed(card):
     for order_id, amount in expect["refunds"].items():
         open_order(order_id)
         items = ORDERS[order_id]["items"]
-        names = next(([i["name"] for n, i in enumerate(items) if mask >> n & 1] for mask in range(1, 2 ** len(items))
-                      if sum(i["price"] for n, i in enumerate(items) if mask >> n & 1) == amount))
+        names = next([i["name"] for n, i in enumerate(items) if mask >> n & 1] for mask in range(1, 2 ** len(items))
+                      if sum(i["price"] for n, i in enumerate(items) if mask >> n & 1) == amount)
         shop.run("refund", {"order_id": order_id, "items": names, "reason": "missing"})
     for order_id in expect["cancelled"]:
         open_order(order_id)

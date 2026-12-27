@@ -13,6 +13,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# No AI model and no API key: these tests use fake answers and the saved chats.
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -29,21 +30,56 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[dev]'
-      # No AI model and no API key: the tests use fake answers and the saved chats.
       - run: python -m pytest
 
-  frontend:
+  pages:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run build
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip install -e '.[dev,browser]'
+      - run: playwright install --with-deps chromium
+      - run: python -m pytest browser_tests --tracing retain-on-failure
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: browser-traces
+          path: test-results
+
+  code-and-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every commit, to look for keys in all of them
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install --upgrade pip && pip install -e '.[dev,checks]'
+      - name: Code style
+        run: ruff check .
+      - name: API keys in any commit
+        if: always()
+        run: python scripts/find_keys.py
+      - name: Python packages with known security problems
+        if: always()
+        run: pip-audit --skip-editable
+      - name: JavaScript packages with known security problems
+        if: always()
+        run: npm audit
+        working-directory: frontend

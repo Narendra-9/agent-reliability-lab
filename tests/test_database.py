@@ -2,12 +2,12 @@
 
 import pytest
 from fastapi.testclient import TestClient
+from test_server import call, say, start
 
 from reliability_lab import server
 from reliability_lab.database import Database
 from reliability_lab.openai_api import ApiError
 from reliability_lab.server import create_app
-from test_server import call, say, start
 
 NAAN = [{"name": "Butter Naan", "problem": "missing", "customer_words": "naan missing"}]
 

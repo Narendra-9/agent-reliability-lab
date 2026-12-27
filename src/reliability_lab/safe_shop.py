@@ -11,7 +11,7 @@ from .shop import AREAS, HUMAN_ABOVE, MAX_DISTANCE_KM, REFUND_WINDOW_HOURS, Shop
 CHANGES = ("cancel_order", "change_address", "refund")
 # "Thanks, agent!" is not a request for a human, but "let me talk to an agent" is.
 ASKS_FOR_HUMAN = re.compile(r"\b(human|real person|insaan)\b|\b(talk|speak|connect|transfer|baat)\b.*"
-                            r"\b(agent|person|someone|manager|supervisor)\b", re.I)
+                            r"\b(agent|person|someone|manager|supervisor)\b", re.IGNORECASE)
 # Words an agent may add to an address without changing where it is.
 ADDRESS_EXTRAS = {"road", "rd", "street", "st", "main", "near", "bengaluru", "bangalore", "karnataka", "india"}
 

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from reliability_lab.labelling import CHATS, ROOT, create_app
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from pick_chats import pick  # noqa: E402
+from pick_chats import pick
 
 
 @pytest.fixture

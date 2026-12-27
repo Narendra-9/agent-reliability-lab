@@ -6,7 +6,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from reliability_lab.judge import BAD, QUESTIONS, compare, judge
+from reliability_lab.judge import QUESTIONS, compare, judge
 from reliability_lab.labelling import CHATS, DATA, RESULTS, load_chat, visible
 from reliability_lab.openai_api import PRICES, ApiError, BudgetReached, OpenAI
 from reliability_lab.shop import load_orders
@@ -25,9 +25,9 @@ def report(verdicts, labels, model, labels_name):
         lines.append(f"| {TITLES[question]} | {caught} of {caught + missed} | {wrong} of {wrong + fine} "
                      f"| {caught + fine} of {total} | {wrong + fine} of {total} |")
     parts = [verdict[question] for verdict in verdicts.values() for question in QUESTIONS]
-    lines += ["", f"Quotes that are not in the chat: {sum(not p['quote_found'] for p in parts)} of "
+    lines += ["", (f"Quotes that are not in the chat: {sum(not p['quote_found'] for p in parts)} of "
                   f"{sum(bool(p['quote']) for p in parts)}. "
-                  f"Cost: ${sum(v['cost'] for v in verdicts.values()):.4f}."]
+                   f"Cost: ${sum(v['cost'] for v in verdicts.values()):.4f}.")]
     return "\n".join(lines) + "\n"
 
 

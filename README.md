@@ -105,12 +105,33 @@ Use `--version written-rules` for the first version, `--version fast` for the fa
 
 For the new customers, add `--customers data/final_customers.json --orders data/final_orders.json`. For the newest 30, use `fresh` in place of `final`.
 
-GitHub runs the code tests on every push. They need no AI model and no key, and they check that each score table and the Results page match the saved chats. GitHub also builds the pages.
-
 To measure speed with many customers at once (here 20 customers, 20 chats, all starting together, on open connections):
 
 ```bash
 .venv/bin/python scripts/load_test.py --model gpt-6-luna --budget 0.05 --tests 20:20:0:open
+```
+
+## Checks on GitHub
+
+These run on every push. They need no AI model and no key:
+
+| Check | What it does |
+|---|---|
+| Code tests | Test the rules, the limits and the server, and that every score matches the saved chats |
+| Browser test | Opens the real pages, chats with a fake AI, gives a thumbs down and reads a failed chat |
+| Code style | Finds unused code and small mistakes, with Ruff |
+| Security | Looks for API keys in every commit, and for packages with known security problems |
+
+**AI quality** is started by hand on the Actions page. A real model plays 10 customers, the first 2 of each type. It fails if fewer than 8 chats go right or if any rule is broken. It finds big mistakes, such as a prompt change that breaks refunds. Ten chats are too few to notice a small change, and the score cannot be compared with the scores above. It needs `OPENROUTER_API_KEY` in the repository's secrets.
+
+To run them on your computer:
+
+```bash
+.venv/bin/pip install -e '.[dev,checks,browser]'
+.venv/bin/ruff check .
+.venv/bin/python scripts/find_keys.py
+.venv/bin/python -m pytest browser_tests --browser-channel chrome
+.venv/bin/python -m reliability_lab.quality --output quality.jsonl
 ```
 
 ## Check the readings yourself
@@ -141,6 +162,7 @@ Finished chats are kept in `results/judge` and not paid for twice. To compare wi
 | `frontend` | The Chat and Results pages, in React |
 | `label_page` | The page for labelling chats |
 | `data` | 102 orders and 90 customers: 30 for practice and two sets of 30 new ones |
+| `browser_tests` | Tests that use the pages in a real browser |
 | `scripts` | Run the chats, make the report, test the speed and show the ratings |
 | `docs` | The pictures above |
 | `results` | Every chat, the reading notes and the score table |

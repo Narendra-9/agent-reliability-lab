@@ -17,8 +17,8 @@ PROMPT = safe_shop.PROMPT.replace(
     "or if an order the customer gave has not been looked up.")
 assert PROMPT != safe_shop.PROMPT
 
-ORDER_NUMBER = re.compile(r"QB\s*-?\s*(\d{4})(?!\d)", re.I)
-MONEY = re.compile(r"(?:₹|\brs\.?|\binr)\s*[\d,]+|\b\d[\d,]*\s*(?:rupees|rs)\b", re.I)
+ORDER_NUMBER = re.compile(r"QB\s*-?\s*(\d{4})(?!\d)", re.IGNORECASE)
+MONEY = re.compile(r"(?:₹|\brs\.?|\binr)\s*[\d,]+|\b\d[\d,]*\s*(?:rupees|rs)\b", re.IGNORECASE)
 
 
 class FastShop(SafeShop):

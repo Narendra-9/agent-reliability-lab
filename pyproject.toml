@@ -11,9 +11,14 @@ dependencies = ["fastapi", "uvicorn"]
 
 [project.optional-dependencies]
 dev = ["pytest", "httpx"]
+checks = ["ruff==0.17.8", "pip-audit"]
+browser = ["pytest-playwright"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
