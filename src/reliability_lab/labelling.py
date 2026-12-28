@@ -1,6 +1,6 @@
 """A page where a person labels saved chats. Run with: python -m reliability_lab.labelling
 
-It never shows Claude's labels, the score, the agent version or the kind of
+It never shows the AI's labels, the score, the agent version or the kind of
 customer, because they would give away the answer.
 """
 

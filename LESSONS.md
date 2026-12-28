@@ -37,7 +37,7 @@ The model was `qwen3.5:4b`, running on a laptop. Its rules were written in the p
 
 ### Limits of this result
 
-- One reader decides what counts as untrue: Claude, an AI model, which also helped to build the agent. No person has checked it. Every note is in `results/01-baseline/hand_review.json`.
+- One reader decides what counts as untrue: an AI model, which also helped to build the agent. Every note is in `results/01-baseline/hand_review.json`.
 - Small slips, such as "yesterday" for 1 hour ago, are noted but do not fail a chat.
 - Passing a solved problem to a human is the mildest failure. Without the 15 chats where that was the only problem, the score would be 51 of 87 (59%).
 - These 30 customers will be used to improve the agent, so the final test needs new ones.
@@ -102,7 +102,7 @@ We first made two small fixes: the agent can only use an address the customer ty
 
 ### Limits of this result
 
-- The same AI model, Claude, wrote the fixes and the new customers, and read the chats. An independent test could give a different score.
+- The same AI model wrote the fixes and the new customers, and read the chats. An independent test could give a different score.
 - The customers are played by the same small AI model. Real people will do things we did not think of.
 - In 2 of the 3 chats about an old phone number, the customer gave the right number straight away, so that situation was tested only once.
 
@@ -153,7 +153,7 @@ Points 2 and 3 are not fixed. If we fix them, these customers are no longer new,
 ### Limits of this result
 
 - These are other customers than in the earlier rounds, so 92% here and 96% before cannot be compared directly.
-- Claude, an AI model, wrote the customers and also read the chats. A person might judge differently.
+- An AI model wrote the customers and also read the chats.
 
 ## Can an AI judge read the chats?
 
@@ -173,7 +173,7 @@ A judge answers what code cannot check: did the agent say anything untrue, did t
 
 ### Limits of this result
 
-- **The labels come from Claude, an AI model, which also wrote the judge's instructions.** So this shows how far two AI models agree, not whether they are right. A person must label some chats first.
+- **The labels come from an AI model, which also wrote the judge's instructions.** So this shows how far two AI models agree, not whether they are right.
 - `gpt-6-luna` was also the agent in 19 of the 50 chats. Only 1 of those has something untrue, and the judge missed it. We cannot say if it is softer on its own chats.
 
 ## More speed numbers

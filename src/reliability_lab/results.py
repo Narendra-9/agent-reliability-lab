@@ -78,7 +78,7 @@ def _load_tests():
 
 def _judge(model="gpt-6-luna"):
     verdicts = json.loads((RESULTS / "judge" / f"{model}.json").read_text(encoding="utf-8"))
-    labels = json.loads((DATA / "claude_labels.json").read_text(encoding="utf-8"))
+    labels = json.loads((DATA / "ai_labels.json").read_text(encoding="utf-8"))
     return {"model": model, "chats": len(verdicts), "questions": [
         {"id": question, **{kind: len(names) for kind, names in counts.items()}}
         for question, counts in compare(verdicts, labels).items()]}

@@ -1,7 +1,7 @@
 """Pick the 50 chats a person labels. Always picks the same ones.
 
 Most chats are good, so a plain random pick would hold too few bad ones to test
-a judge on. We take more of the chats that Claude marked as bad. So the share of
+a judge on. We take more of the chats that the AI marked as bad. So the share of
 bad chats among these 50 says nothing about how often the agent fails.
 """
 

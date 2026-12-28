@@ -1,4 +1,4 @@
-Judge: `gpt-6-luna`. Labels: `claude_labels.json`. Chats: 50.
+Judge: `gpt-6-luna`. Labels: `ai_labels.json`. Chats: 50.
 
 | Problem | Caught | Wrongly flagged | Agreed | Always saying "no problem" would agree |
 |---|---|---|---|---|

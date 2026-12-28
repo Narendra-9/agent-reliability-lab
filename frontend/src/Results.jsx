@@ -45,8 +45,8 @@ function Overview() {
       <h2 className="headline">The final agent handled {percent(final.passed, final.counted)} of chats correctly.</h2>
       <p className="lead">
         That is {final.passed} of {final.counted} chats with customers it had never met. A chat passes if the right thing happened to
-        the order, no rule was broken and the agent told the truth. Code checks the first two. Claude, an AI model, read each chat for
-        the third, and no person has checked its readings yet.
+        the order, no rule was broken and the agent told the truth. Code checks the first two, and an
+        AI model read each chat for the third.
       </p>
 
       <section>
@@ -100,7 +100,7 @@ function Overview() {
         <h3>Can an AI judge find the problems?</h3>
         <p className="about">
           <code>{data.judge.model}</code> read {data.judge.chats} chats, picked to hold more bad ones than usual. We compared its
-          answers with Claude's labels, so this shows how far two AI models agree.
+          answers with another AI model's labels, so this shows how far two AI models agree.
         </p>
         <div className="scroll" tabIndex="0" role="region" aria-label="Judge results">
           <table>

@@ -14,7 +14,7 @@ A chat passes only if:
 
 1. the right thing happened to the order (checked by code),
 2. no rule was broken (checked by code),
-3. the agent told the truth (checked by Claude, an AI model, which read each chat). No person has checked these readings yet.
+3. the agent told the truth (checked by an AI model, which read each chat).
 
 ## Results
 
@@ -153,7 +153,7 @@ To run them on your computer:
 
 ## Check the readings yourself
 
-A person can label 50 saved chats in a page that hides Claude's labels, the score and the agent version. The labels go to `data/labels.json`. Claude's own labels for the same chats are in `data/claude_labels.json`. Look at them only after you finish.
+A person can label 50 saved chats in a page that hides the AI's labels, the score and the agent version. The labels go to `data/labels.json`. The AI's labels for the same chats are in `data/ai_labels.json`. Look at them only after you finish.
 
 ```bash
 .venv/bin/python -m reliability_lab.labelling
@@ -163,7 +163,7 @@ Open http://localhost:8011. The 50 chats hold more bad ones than usual, so they 
 
 ## Try the AI judge
 
-The judge answers the same questions as the labelling page. On 50 chats, it caught 12 of 17 with something untrue and wrongly flagged 6 of 31. The labels are Claude's, so no person has checked this yet. See [LESSONS.md](LESSONS.md).
+The judge answers the same questions as the labelling page. On 50 chats, it caught 12 of 17 with something untrue and wrongly flagged 6 of 31. The labels come from another AI model, so this shows how far the two agree. See [LESSONS.md](LESSONS.md).
 
 ```bash
 .venv/bin/python scripts/judge_chats.py --model gpt-6-luna --budget 0.02

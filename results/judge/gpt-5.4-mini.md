@@ -1,4 +1,4 @@
-Judge: `gpt-5.4-mini`. Labels: `claude_labels.json`. Chats: 18.
+Judge: `gpt-5.4-mini`. Labels: `ai_labels.json`. Chats: 18.
 
 | Problem | Caught | Wrongly flagged | Agreed | Always saying "no problem" would agree |
 |---|---|---|---|---|

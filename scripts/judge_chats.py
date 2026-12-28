@@ -35,7 +35,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=PRICES, required=True)
     parser.add_argument("--budget", type=float, required=True, help="most dollars to spend")
-    parser.add_argument("--labels", type=Path, default=DATA / "claude_labels.json")
+    parser.add_argument("--labels", type=Path, default=DATA / "ai_labels.json")
     parser.add_argument("--chats", nargs="*", help="other chats to try, such as 03-new-customers/new-simple-10#1")
     parser.add_argument("--at-once", type=int, default=4)
     args = parser.parse_args()
